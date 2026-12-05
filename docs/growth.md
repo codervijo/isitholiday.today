@@ -96,3 +96,44 @@ https://search.google.com/search-console directly.
   accurate lastmod; IndexNow + sitemap resubmitted after each deploy.
 - **Result:** TBD — review 2026-12-24
 - **Learning:** TBD
+
+## 2026-12-05 — indexing diagnosis: crawl starvation, not page quality
+- **Status:** active
+- **KPI:** indexed URLs and "last crawled" per URL (URL Inspection, all
+  sitemap URLs); real (non-spam) referring domains.
+- **Baseline (URL Inspection, all 43 sitemap URLs, 2026-12-05):** 3 indexed
+  (`/`, `/usa/`, `/india/bank-holiday/`); 27 "Discovered – currently not
+  indexed" and 11 "URL is unknown to Google", none of them ever crawled;
+  1 "Crawled – currently not indexed" (`/usa/texas/`, last crawl 2026-10-01,
+  before v2 thickening); 1 soft 404 (`/india/`, crawl 2026-07-19).
+- **Action:** diagnosis only — no site change. Data collected:
+  - **On-page vs indexing:** no factor separates indexed from never-crawled
+    pages. Every page: 0 images, 39–42 internal inbound links, in sitemap;
+    word counts overlap (indexed 874–1,114; never-crawled 221–1,390).
+    `og:image` is `favicon.svg` (SVG; most consumers can't render it).
+  - **Duplication (8-word shingles, dist/ of 2026-11-26):** state/country
+    pages distinct (nearest-sibling Jaccard ≤0.27, 73–81% non-boilerplate);
+    7 holiday pages template-heavy (0.48–0.60); today/tomorrow answer pairs
+    near-duplicate (banks 0.69, mail 0.68, next-holiday vs tomorrow 0.63).
+  - **SERPs (10 v3.A target queries, US desktop, cloro via Treg):** AI
+    Overview on all 10. Top 5 held mostly by official/high-authority sites
+    (Fed, USPS, OPM, courts, timeanddate, usnews); median competitor DR
+    72–92. Our pages are longer than the top-5 median on 8 of 10 queries;
+    no top-5 page uses its exact query phrase, so keyword-count matching
+    (Kyle Roof / POP method) has nothing to match. Low-authority winners
+    exist: istheremailtoday.com (DR 1.3, 75 RDs) #5 "is there mail
+    tomorrow"; timeclick.com (DR 36) #1 "is tomorrow a holiday".
+  - **Authority:** Ahrefs DR 1.6. DataForSEO: 41 referring root domains —
+    1 real (lamill.io, first seen 2026-11-30), 40 automated spam (spam
+    score 60–75, rank 0; casino ×8, pharma ×1, generic auto-blogs ×31),
+    first seen 2026-07-03 → 2026-12-05, 12 new since 2026-11-27.
+  - Raw data: SERP/competitor tables were in the session scratchpad
+    (not kept in the repo).
+- **Result:** TBD — review 2026-12-24 together with the 2026-11-26 entry.
+- **Learning:** the blocker is crawl demand (site-level trust/authority),
+  not content: Google hasn't fetched 38 of 40 non-indexed URLs, so on-page
+  quality can't be what's holding them. Once crawled, the weak spots are
+  the near-duplicate today/tomorrow pairs and template-heavy holiday pages,
+  plus no images and no visible "updated" date. Next lever to test: real
+  external links. Check GSC Manual Actions before anything else touches
+  the spam links (disavow only if there is a manual action).
