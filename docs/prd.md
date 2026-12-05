@@ -75,11 +75,13 @@ Two-level versioning convention (canonical: `sites/portfolio/AI_AGENTS.md`):
 | **v3.E** | Religious holiday checker | "What religious holiday is today" — after a source is locked in v3.A | ✅ built 2026-11-26 |
 | **v3.F** | State institutions | DMV, state courts, state offices for CA / TX / NY first; per-state official sources | ✅ built 2026-11-26 (TX/NY gaps open) |
 | **v3.G** | UK + Canada | 6 country/region pages via official feeds | ✅ built 2026-11-26 (5 pages; Quebec deferred) |
-| **v3.H** | OG images | Satori + resvg build pipeline, `/og/{slug}.png` | planned |
-| **v3.I** | First content cluster | `/india/upcoming-holidays`, `/india/holiday-calendar-2026` | planned |
-| **v3.J** | More countries | Australia, Germany, France, Japan | planned |
-| **v3.K** | Holiday-type pages | bank / school pages per country and state | planned |
-| **v3.L** | Date-intent pages | day-of-week, next-holiday, this-month, tomorrow slugs | planned |
+| **v3.H** | Seasonal homepage + Bing | Homepage in-body section answering the next ~4 weeks of holiday closures (banks, Post Office, mail, NYSE) with links to the seasonal pages; Bing Webmaster Tools verification (operator) | ✅ built 2026-12-05 (Bing verification open — operator) |
+| **v3.I** | Store holiday hours | Major US chains' hours on Christmas Eve, Christmas, New Year's Eve, New Year's Day — first-party sources only — on the existing closure pages + homepage section | ✅ built 2026-12-05 (6 chains) |
+| **v3.J** | OG images | Satori + resvg build pipeline, `/og/{slug}.png` | planned |
+| **v3.K** | First content cluster | `/india/upcoming-holidays`, `/india/holiday-calendar-2026` | planned |
+| **v3.L** | More countries | Australia, Germany, France, Japan | planned |
+| **v3.M** | Holiday-type pages | bank / school pages per country and state | planned |
+| **v3.N** | Date-intent pages | day-of-week, next-holiday, this-month, tomorrow slugs | planned |
 | **v4.A** | Kickoff / decisions lock | Lock JSON schema + ingestion cadence | planned |
 | **v4.B** | Data layer split | `holidays.ts` → per-country JSON | planned |
 | **v4.C** | Freshness markers | git-derived code freshness + manual data-verified date | planned |
@@ -208,7 +210,7 @@ Low-difficulty, high-volume US "today" intents. Keyword data comes from Ahrefs a
 | Bank precision — Federal Reserve schedule vs. individual banks, which can vary | — | ✅ | |
 | JSON-LD that matches the visible answer, plus sitemap entries and links from `/` and every page | S | ✅ | Ties into v2.L structured data |
 
-**Overlap:** the US date-intent items in v3.L are superseded by this phase. The India variants stay in v3.L.
+**Overlap:** the US date-intent items in v3.N are superseded by this phase. The India variants stay in v3.N.
 
 ### v2.I — Index repair ops ✅ (2026-11-26)
 
@@ -345,7 +347,7 @@ target *is* declared — `lamill.toml [deploy]`).
 
 ### v3.A — Kickoff / decisions lock ✅ (2026-11-25)
 
-Added 2026-11-25 from an operator brief: expand into a US holiday + institutional closure checker. Placed at the head of v3; the prior v3 phases follow as v3.G–v3.L.
+Added 2026-11-25 from an operator brief: expand into a US holiday + institutional closure checker. Placed at the head of v3; the prior v3 phases follow as v3.G and v3.J–v3.N.
 
 Keyword targets (operator-supplied Ahrefs data, US monthly SV / KD, 2026-11-25; not re-verified here):
 
@@ -490,13 +492,52 @@ Mirror calcengine's "ship many pages" approach. Each new entry in `src/lib/data.
 | Canada Thanksgiving 2027 once proclaimed; CRA 2027 list when published | ❌ |
 | Upload the 00:05 UTC cron to `isitholiday-daily-rebuild` | ✅ 2026-11-26 |
 
-### v3.H — OG images
+### v3.H — Seasonal homepage + Bing ✅ (built 2026-12-05)
+
+Why: 40 of 43 URLs have never been crawled (growth.md 2026-12-05); Google re-crawls `/` every ~2 days. The seasonal pages target low-KD queries peaking within weeks (e.g. "is the post office open on christmas eve" 8,100/mo KD 7, "are banks open on new years eve" 9,900/mo KD 7; DataForSEO via Treg, 2026-12-05), but can only earn clicks once crawled. Putting the answers and links in the homepage body gets them read on the next homepage crawl.
+
+| Feature | Status |
+|---|---|
+| `src/lib/seasonal.ts`: pure `upcomingClosures(today, horizonDays = 45)` — closure-page days (their sourced row labels) + per-holiday pages (observed weekday, calendar cells), soonest first | ✅ |
+| `SeasonalClosures` on `/`, right under today's answer: "Coming up: are banks, Post Offices and the stock market open?" — one card per day, 4 statuses, 2 links to its page, link to the 2027 calendar; rolls with the daily rebuild | ✅ |
+| Bing Webmaster Tools: verify `isitholiday.today` (import from GSC) — operator action | ❌ |
+
+### v3.I — Store holiday hours ✅ (built 2026-12-05)
+
+Store-hours queries have high volume and near-zero KD ("is walmart open on christmas eve" 18,100/mo KD 0; "is target open on christmas eve" 9,900 KD 2; "is aldi open on new years day" 3,600 KD 1; DataForSEO via Treg, 2026-12-05). Rows go on the existing closure pages (no new URLs: new URLs wouldn't be crawled in time) and are summarised in the v3.H homepage section.
+
+| Rule | |
+|---|---|
+| Source | First-party only (company newsroom, FAQ, hours page, official social post). News coverage may locate a source, never be one |
+| Unannounced | "Not announced yet" — never inferred from a prior year |
+| Varies | If the company says hours vary by location, say exactly that |
+| Bot protection | Don't bypass; blocked sources are skipped |
+
+| Feature | Status |
+|---|---|
+| `src/lib/stores.ts`: `STORE_SOURCES`, `HOURS` by date, `storesOn(date)`, `storeFaq()`; `STORES_CHECKED = 2026-12-05` | ✅ |
+| "Are stores open on …?" table on `/christmas-eve/`, `/christmas/`, `/new-years-eve/`, `/new-years-day/` + FAQ entries (all-stores, Walmart, Target) in visible FAQ and FAQPage JSON-LD | ✅ |
+| Homepage section: "Stores:" line per closure-page day | ✅ |
+
+**Built (2026-12-05).** Sources read 2026-12-05 (first-party only):
+- Walmart (Ask Walmart 2026 FAQ), Target (2026 holiday fact sheet, updated 2026-11-27), Walgreens (2026 Holiday Hub), Home Depot (newsroom, 2026 dates incl. Jan 1, 2027): all four days.
+- Costco: standing U.S. closure list (Christmas Day, New Year's Day); Dec 24 / Dec 31 not announced chainwide (only single-warehouse pages — not used).
+- Lowe's: closed Christmas Day (2026-10-08 release); other days not announced.
+- Left out — no first-party 2026 fact readable: Publix, Aldi, CVS, Kroger, Starbucks, McDonald's, Trader Joe's, Sam's Club (help.samsclub.com and about.starbucks.com 403; Kroger timed out; Publix/Aldi text only in search snippets).
+- `REVISED.closures` → 2026-12-05; `src/lib/stores.ts` added to the closures lastmod group.
+
+| Follow-up | Status |
+|---|---|
+| Re-check sources ~Dec 15 and ~Dec 22 (Lowe's, Costco, Aldi, Publix, Kroger often announce late) | ❌ |
+| Roll `HOURS` to the 2027 dates each cycle | ❌ |
+
+### v3.J — OG images
 
 | Feature | Effort | Status | Source of pattern |
 |---|---|---|---|
 | OG image build pipeline (Satori + `@resvg/resvg-js`) — `/og/{slug}.png` *(renumbered 2026-09-25; was 4.9)* | M | ❌ | `calcengine/src/og/` |
 
-### v3.I — First content cluster
+### v3.K — First content cluster
 
 calcengine generates a 3-page cluster per calculator: main + how-to + formula. Adapted for holidays — each cluster page reuses the same data (`HOLIDAYS`) but emphasizes a different intent. First cluster: `/india/upcoming-holidays`, `/india/holiday-calendar-2026`.
 
@@ -507,7 +548,7 @@ calcengine generates a 3-page cluster per calculator: main + how-to + formula. A
 | Calendar: full year view *(renumbered 2026-09-25; was 5.3)* | `/india/holiday-calendar-2026` | "[loc] holiday calendar 2026" |
 | History: past holidays this year *(renumbered 2026-09-25; was 5.4)* | `/india/holidays-so-far-2026` | "[loc] holidays so far 2026" |
 
-### v3.J — More countries
+### v3.L — More countries
 
 | Slug | Country | Type | Priority | Notes |
 |---|---|---|---|---|
@@ -518,7 +559,7 @@ calcengine generates a 3-page cluster per calculator: main + how-to + formula. A
 | `france` *(renumbered 2026-09-25; was 2.11)* | France | public | Med | 11 jours fériés |
 | `japan` *(renumbered 2026-09-25; was 2.12)* | Japan | public | Med | 16 national holidays |
 
-### v3.K — Holiday-type pages
+### v3.M — Holiday-type pages
 
 | Slug pattern | Example | Type | Notes |
 |---|---|---|---|
@@ -526,7 +567,7 @@ calcengine generates a 3-page cluster per calculator: main + how-to + formula. A
 | `{country}/school-holiday` *(renumbered 2026-09-25; was 2.21)* | `india/school-holiday`, `usa/school-holiday` | school | Term-break dates per country. **US deferred 2026-11-25** (see v3.A) |
 | `{country}/{state}/bank-holiday` *(renumbered 2026-09-25; was 2.22)* | `usa/california/bank-holiday` | bank | State-level variants where relevant |
 
-### v3.L — Date-intent pages
+### v3.N — Date-intent pages
 
 | Slug | Search intent |
 |---|---|
@@ -599,7 +640,7 @@ A location/type page is **complete** when:
 - Golden-page schema fields all populated (v2.J)
 - ≥3 internal links rendered outside React island
 - JSON-LD: WebPage + BreadcrumbList + FAQPage + relevant Event entries (v2.L)
-- OG image present at `/og/{slug}.png` (v3.H)
+- OG image present at `/og/{slug}.png` (v3.J)
 - Listed in `sitemap.xml`
 - `lastUpdated` + `dataUpdated` markers visible
 - Cloudflare deploy green; no console errors

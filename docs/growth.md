@@ -137,3 +137,18 @@ https://search.google.com/search-console directly.
   plus no images and no visible "updated" date. Next lever to test: real
   external links. Check GSC Manual Actions before anything else touches
   the spam links (disavow only if there is a manual action).
+
+## 2026-12-05 — v3.H + v3.I: seasonal answers + store hours on the homepage
+- **Status:** active
+- **KPI:** GSC impressions/clicks on `/` and on `/christmas-eve/`, `/christmas/`,
+  `/new-years-eve/`, `/new-years-day/` for closure + store queries ("is the post
+  office open on christmas eve", "are banks open on new years eve", "is walmart
+  open on christmas eve", …); crawl state of those 4 URLs (URL Inspection).
+- **Baseline:** the 4 pages never crawled (3 "Discovered", `/new-years-day/`
+  unknown); `/` has 0 clicks, impressions only on head terms at position 28–90
+  (GSC 90d to 2026-12-02).
+- **Action:** homepage "Coming up" section with direct bank / Post Office / mail /
+  NYSE answers + store lines for the next 45 days, 3 links to each day's page;
+  store-hours tables + FAQ (6 chains, first-party sources) on the 4 closure pages.
+- **Result:** TBD — review 2027-01-05 (after the Christmas / New Year peak).
+- **Learning:** TBD

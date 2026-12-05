@@ -4,6 +4,7 @@ import Seo from "@/components/Seo";
 import { CHECKED, SOURCES, type ClosurePage, type SourceId } from "@/lib/closures";
 import { todayIn, useNow } from "@/lib/today";
 import { lastmodFor } from "@/lib/lastmod";
+import { STORES_CHECKED, storeFaq, storesOn, type StoreStatus } from "@/lib/stores";
 
 const SITE = "https://isitholiday.today";
 
@@ -41,6 +42,14 @@ function SourceLinks({ ids }: { ids: SourceId[] }) {
   );
 }
 
+const STORE_STYLE: Record<StoreStatus, string> = {
+  closed: "text-red-700 dark:text-red-400 font-semibold",
+  early: "text-amber-700 dark:text-amber-400 font-semibold",
+  open: "text-green-700 dark:text-green-400 font-semibold",
+  varies: "text-muted-foreground",
+  unknown: "text-muted-foreground",
+};
+
 /** One US holiday-closure page (v2.G). All facts come from src/lib/closures.ts. */
 export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
   const now = useNow();
@@ -49,6 +58,8 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
   const days = daysBetween(today, page.date);
   const url = `${SITE}/${page.slug}/`;
   const usedSources = [...new Set(page.rows.flatMap((r) => r.sources))];
+  const stores = storesOn(page.date);
+  const faq = [...page.faq, ...storeFaq(page.date, page.holiday, page.date.slice(0, 4))];
 
   const jsonLd = [
     {
@@ -63,7 +74,7 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
       "@context": "https://schema.org",
       "@type": "FAQPage",
       url,
-      mainEntity: page.faq.map((f) => ({
+      mainEntity: faq.map((f) => ({
         "@type": "Question",
         name: f.question,
         acceptedAnswer: { "@type": "Answer", text: f.answer },
@@ -129,6 +140,43 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
         </p>
       </section>
 
+      {stores.length > 0 && (
+        <section className="mt-12 border-t pt-10">
+          <h2 className="text-2xl font-bold tracking-tight mb-1">Are stores open on {page.holiday}?</h2>
+          <p className="text-muted-foreground max-w-2xl mb-4">
+            Store hours for {formatDate(page.date)}, from each company's own announcement. Individual stores can differ.
+          </p>
+          <div className="overflow-x-auto rounded-lg border">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                  <th className="px-4 py-3 font-medium">Store</th>
+                  <th className="px-4 py-3 font-medium">{page.holiday}</th>
+                  <th className="px-4 py-3 font-medium">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stores.map((r) => (
+                  <tr key={r.id} className="border-t align-top">
+                    <td className="px-4 py-3 font-medium whitespace-nowrap">{r.name}</td>
+                    <td className={`px-4 py-3 ${STORE_STYLE[r.status]}`}>{r.text}</td>
+                    <td className="px-4 py-3 text-xs">
+                      <a href={r.source.url} className="underline underline-offset-2" rel="noopener">
+                        {r.source.label}
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Last checked against the stores' announcements: {formatDate(STORES_CHECKED)}. "Not announced yet" means the
+            company had not published hours for this day.
+          </p>
+        </section>
+      )}
+
       <section className="mt-12 border-t pt-10 space-y-4 max-w-3xl">
         <h2 className="text-2xl font-bold tracking-tight">{page.explainer.heading}</h2>
         {page.explainer.paragraphs.map((p) => (
@@ -139,7 +187,7 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
       <section className="mt-12 border-t pt-10 max-w-3xl">
         <h2 className="text-2xl font-bold tracking-tight mb-4">Frequently asked questions</h2>
         <dl className="space-y-5">
-          {page.faq.map((f) => (
+          {faq.map((f) => (
             <div key={f.question}>
               <dt className="font-semibold">{f.question}</dt>
               <dd className="text-muted-foreground mt-1">{f.answer}</dd>

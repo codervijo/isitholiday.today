@@ -8,6 +8,9 @@ import { HOLIDAY_DEFS } from "../lib/holidayPages";
 import { RELIGIOUS_SLUG, OBSERVANCES } from "../lib/religious";
 import { GAPS, STATE_INSTITUTIONS, type StateKey } from "../lib/stateInstitutions";
 import { CALENDAR_SLUG, ICS_PATH, PDF_PATH, calendarRows, CALENDAR_YEAR } from "../lib/calendar";
+import { upcomingClosures } from "../lib/seasonal";
+import { todayIn } from "../lib/today";
+import { storeFaq, storesOn } from "../lib/stores";
 
 const repoRoot = path.resolve(__dirname, "../..");
 const distDir = path.join(repoRoot, "dist");
@@ -185,7 +188,8 @@ describe("v2.G — holiday closure pages", () => {
       const blocks = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([^<]+)<\/script>/g)]
         .map((m) => JSON.parse(m[1]));
       const faq = blocks.find((b) => b["@type"] === "FAQPage");
-      expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(page.faq.map((f) => f.question));
+      const all = [...page.faq, ...storeFaq(page.date, page.holiday, page.date.slice(0, 4))];
+      expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(all.map((f) => f.question));
       for (const b of blocks) if (b.url) expect(b.url).toBe(`${SITE}/${page.slug}/`);
     });
   });
@@ -408,5 +412,29 @@ describe("lastmod — sitemap, JSON-LD dateModified and the build agree", () => 
         }
     }
     expect(checked).toBeGreaterThan(20);
+  });
+});
+
+describe("v3.H — seasonal homepage section", () => {
+  it("home shows the upcoming closures with links to each holiday page", () => {
+    const html = readDistHtml("").replace(/<!-- -->/g, "");
+    const days = upcomingClosures(todayIn("America/New_York", new Date()));
+    if (!days.length) return;
+    expect(html).toContain("Coming up: are banks, Post Offices and the stock market open?");
+    for (const d of days) expect(html).toContain(`href="${d.path}"`);
+    expect(html).toContain('href="/2027-federal-holiday-calendar/"');
+  });
+});
+
+describe("v3.I — store holiday hours on closure pages", () => {
+  it.each(CLOSURE_PAGES.map((p) => [p.slug, p]))("%s has a sourced store table and matching FAQ JSON-LD", (slug, p) => {
+    const html = readDistHtml(slug).replace(/<!-- -->/g, "").replace(/&#x27;|&#39;/g, "'");
+    expect(html).toContain(`Are stores open on ${p.holiday}?</h2>`);
+    for (const r of storesOn(p.date)) expect(html).toContain(`href="${r.source.url.replace(/&/g, "&amp;")}"`);
+    const blocks = [...readDistHtml(slug).matchAll(/<script[^>]*application\/ld\+json[^>]*>([^<]+)<\/script>/g)].map((m) =>
+      JSON.parse(m[1]),
+    );
+    const faq = blocks.find((b) => b["@type"] === "FAQPage");
+    expect(faq.mainEntity.some((q: { name: string }) => q.name.startsWith("Are stores open on"))).toBe(true);
   });
 });

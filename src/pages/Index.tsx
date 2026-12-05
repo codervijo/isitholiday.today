@@ -3,6 +3,7 @@ import AnswerBlock from "@/components/AnswerBlock";
 import Calculator from "@/components/Calculator";
 import { HOME_ANSWER } from "@/lib/answerPages";
 import InternalLinks from "@/components/InternalLinks";
+import SeasonalClosures from "@/components/SeasonalClosures";
 import Seo from "@/components/Seo";
 import { webAppSchema } from "@/lib/schema";
 
@@ -102,6 +103,8 @@ export default function Index() {
       </section>
 
       <AnswerBlock kind={HOME_ANSWER.kind} upcomingHeading={HOME_ANSWER.upcomingHeading} />
+
+      <SeasonalClosures />
 
       <section className="mt-12 border-t pt-10 mb-6 space-y-2">
         <h2 className="text-2xl font-bold tracking-tight">Check a state, India, or a holiday type</h2>
