@@ -160,7 +160,7 @@ Vite 6 + React 18 + TypeScript, prerendered to static HTML with `vite-react-ssg`
 
 ## Content strategy
 
-1. **Holiday closure pages** (v2.G): one evergreen page per US holiday (`/christmas-eve/` etc.) answering federal / Federal Reserve / Post Office / mail status, data in `src/lib/closures.ts`, rolled to the next year's dates each cycle. Store chains' hours (v3.I, first-party sources only) in `src/lib/stores.ts`; the homepage's "Coming up" section (v3.H) is `src/lib/seasonal.ts` + `src/components/SeasonalClosures.tsx`.
+1. **Holiday closure pages** (v2.G): one evergreen page per US holiday (`/christmas-eve/` etc.) answering federal / Federal Reserve / Post Office / mail status, data in `src/lib/closures.ts`, rolled to the next year's dates each cycle. Store chains' hours (v3.I, first-party sources only) in `src/lib/stores.ts`; the homepage's "Coming up" section (v3.H) is `src/lib/seasonal.ts` + `src/components/SeasonalClosures.tsx`. Holiday images (v3.J): `images/holidays.csv` → `uv run scripts/gen_images.py --env ~/work/projects/sites/portfolio/portfolio.env` → `public/images/`; only `publish=yes` rows render (sitemap + pages read the same CSV).
 2. **US answer-engine pages.** One page per closure intent: what holiday is today, is tomorrow a holiday, next holiday, federal holiday today, post office open today, mail today, banks open today. Each page answers above the fold, then gives the schedule, what's open and closed, exceptions, and sources. Built in `docs/prd.md` v2.H (`src/lib/usAnswers.ts`, `src/lib/answerPages.ts`).
 3. **Existing location pages.** These are the 9 US and India country, state, and bank pages, brought up to the golden-page bar (v2.J).
 4. **More countries and calendar clusters** (v3).

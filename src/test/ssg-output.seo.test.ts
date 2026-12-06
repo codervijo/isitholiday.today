@@ -11,6 +11,7 @@ import { CALENDAR_SLUG, ICS_PATH, PDF_PATH, calendarRows, CALENDAR_YEAR } from "
 import { upcomingClosures } from "../lib/seasonal";
 import { todayIn } from "../lib/today";
 import { storeFaq, storesOn } from "../lib/stores";
+import { parseImageCsv } from "../lib/imageData";
 
 const repoRoot = path.resolve(__dirname, "../..");
 const distDir = path.join(repoRoot, "dist");
@@ -436,5 +437,23 @@ describe("v3.I — store holiday hours on closure pages", () => {
     );
     const faq = blocks.find((b) => b["@type"] === "FAQPage");
     expect(faq.mainEntity.some((q: { name: string }) => q.name.startsWith("Are stores open on"))).toBe(true);
+  });
+});
+
+describe("v3.J — holiday images", () => {
+  const images = parseImageCsv(readFileSync(path.resolve(__dirname, "../../images/holidays.csv"), "utf8"));
+  it.each(images.map((i) => [i.page, i]))("%s shows its image with og:image and ImageObject", (page, img) => {
+    const html = readDistHtml(page.replace(/^\/|\/$/g, ""));
+    expect(html).toMatch(new RegExp(`<img[^>]*src="${img.src}"[^>]*alt="[^"]+"`));
+    expect(html).toContain(`property="og:image" content="${SITE}${img.og}"`);
+    expect(html).toContain(`"contentUrl":"${SITE}${img.src}"`);
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+  });
+
+  it("sitemap lists each image on its page and nothing else", () => {
+    const xml = readFileSync(path.join(distDir, "sitemap.xml"), "utf8");
+    const locs = [...xml.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((m) => m[1]).sort();
+    expect(locs).toEqual(images.map((i) => `${SITE}${i.src}`).sort());
+    for (const i of images) expect(xml).toContain(`<loc>${SITE}${i.page}</loc>`);
   });
 });

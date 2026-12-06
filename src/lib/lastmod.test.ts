@@ -42,7 +42,9 @@ describe("lastmodFor", () => {
     const tg = HOLIDAY_DEFS.find((d) => d.slug === "thanksgiving")!;
     // Thanksgiving 2026's last related date is Fri Nov 27 (NYSE early close).
     expect(holidayContentSince(tg, "2026-11-28")).toBe("2026-11-28");
-    expect(lastmodFor("/thanksgiving/", new Date("2026-11-29T12:00:00Z")).value).toBe("2026-11-28");
+    // Thanksgiving 2027 (Thu Nov 25): last related date Fri Nov 26 (NYSE early close); rollover after REVISED.
+    expect(holidayContentSince(tg, "2027-11-28")).toBe("2027-11-27");
+    expect(lastmodFor("/thanksgiving/", new Date("2027-11-29T12:00:00Z")).value).toBe("2027-11-27");
     expect(lastmodFor("/thanksgiving/", now).value).toBe(REVISED.holidayPages);
   });
 

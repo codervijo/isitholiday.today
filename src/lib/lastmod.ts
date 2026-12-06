@@ -26,10 +26,10 @@ import { scopeTimeZone, todayIn } from "./today";
 
 /** Last revision date of each content group's copy/data. Bump when you change it. */
 export const REVISED = {
-  closures: "2026-12-05",
-  holidayPages: "2026-11-26",
+  closures: "2026-12-06",
+  holidayPages: "2026-12-06",
   calendar: "2026-11-26",
-  legal: "2026-11-26",
+  legal: "2026-12-06",
   allLocations: "2026-11-26",
 } as const;
 
@@ -37,8 +37,8 @@ export type Group = keyof typeof REVISED;
 
 /** Files whose changes count as a revision of each group (checked by the git test). */
 export const GROUP_FILES: Record<Group, string[]> = {
-  closures: ["src/lib/closures.ts", "src/lib/stores.ts", "src/pages/ClosurePageRoute.tsx"],
-  holidayPages: ["src/lib/holidayPages.ts", "src/lib/nyse.ts", "src/pages/HolidayPageRoute.tsx"],
+  closures: ["src/lib/closures.ts", "src/lib/stores.ts", "src/pages/ClosurePageRoute.tsx", "images/holidays.csv"],
+  holidayPages: ["src/lib/holidayPages.ts", "src/lib/nyse.ts", "src/pages/HolidayPageRoute.tsx", "images/holidays.csv"],
   calendar: ["src/lib/calendar.ts", "src/lib/calendarPdf.ts", "src/pages/CalendarPageRoute.tsx"],
   legal: ["src/pages/PrivacyPage.tsx", "src/pages/TermsPage.tsx", "src/pages/AboutPage.tsx"],
   allLocations: ["src/pages/AllLocationsPage.tsx"],

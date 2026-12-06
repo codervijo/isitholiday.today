@@ -75,9 +75,9 @@ Two-level versioning convention (canonical: `sites/portfolio/AI_AGENTS.md`):
 | **v3.E** | Religious holiday checker | "What religious holiday is today" — after a source is locked in v3.A | ✅ built 2026-11-26 |
 | **v3.F** | State institutions | DMV, state courts, state offices for CA / TX / NY first; per-state official sources | ✅ built 2026-11-26 (TX/NY gaps open) |
 | **v3.G** | UK + Canada | 6 country/region pages via official feeds | ✅ built 2026-11-26 (5 pages; Quebec deferred) |
-| **v3.H** | Seasonal homepage + Bing | Homepage in-body section answering the next ~4 weeks of holiday closures (banks, Post Office, mail, NYSE) with links to the seasonal pages; Bing Webmaster Tools verification (operator) | ✅ built 2026-12-05 (Bing verification open — operator) |
+| **v3.H** | Seasonal homepage + Bing | Homepage in-body section answering the next ~4 weeks of holiday closures (banks, Post Office, mail, NYSE) with links to the seasonal pages | ✅ built 2026-12-05 |
 | **v3.I** | Store holiday hours | Major US chains' hours on Christmas Eve, Christmas, New Year's Eve, New Year's Day — first-party sources only — on the existing closure pages + homepage section | ✅ built 2026-12-05 (6 chains) |
-| **v3.J** | OG images | Satori + resvg build pipeline, `/og/{slug}.png` | planned |
+| **v3.J** | Holiday images + OG | One AI-generated editorial image per holiday page (13), automated generator script, ImageObject JSON-LD, image sitemap, `og:image` | ✅ built 2026-12-05 (Satori cards for other pages later) |
 | **v3.K** | First content cluster | `/india/upcoming-holidays`, `/india/holiday-calendar-2026` | planned |
 | **v3.L** | More countries | Australia, Germany, France, Japan | planned |
 | **v3.M** | Holiday-type pages | bank / school pages per country and state | planned |
@@ -500,7 +500,7 @@ Why: 40 of 43 URLs have never been crawled (growth.md 2026-12-05); Google re-cra
 |---|---|
 | `src/lib/seasonal.ts`: pure `upcomingClosures(today, horizonDays = 45)` — closure-page days (their sourced row labels) + per-holiday pages (observed weekday, calendar cells), soonest first | ✅ |
 | `SeasonalClosures` on `/`, right under today's answer: "Coming up: are banks, Post Offices and the stock market open?" — one card per day, 4 statuses, 2 links to its page, link to the 2027 calendar; rolls with the daily rebuild | ✅ |
-| Bing Webmaster Tools: verify `isitholiday.today` (import from GSC) — operator action | ❌ |
+| Bing Webmaster Tools verification | ↷ dropped 2026-12-05 — needs a manual account login; operator wants no manual steps. Bing already gets every URL via IndexNow |
 
 ### v3.I — Store holiday hours ✅ (built 2026-12-05)
 
@@ -528,14 +528,29 @@ Store-hours queries have high volume and near-zero KD ("is walmart open on chris
 
 | Follow-up | Status |
 |---|---|
-| Re-check sources ~Dec 15 and ~Dec 22 (Lowe's, Costco, Aldi, Publix, Kroger often announce late) | ❌ |
+| Automate store-source re-checks (scheduled fetch + diff of each first-party page; Lowe's, Costco, Aldi, Publix, Kroger often announce late) | ❌ not yet placed |
 | Roll `HOURS` to the 2027 dates each cycle | ❌ |
 
-### v3.J — OG images
+### v3.J — Holiday images + OG ✅ (built 2026-12-05)
 
-| Feature | Effort | Status | Source of pattern |
-|---|---|---|---|
-| OG image build pipeline (Satori + `@resvg/resvg-js`) — `/og/{slug}.png` *(renumbered 2026-09-25; was 4.9)* | M | ❌ | `calcengine/src/og/` |
+Why: every page has 0 images while top-5 competitors average 1–3 (growth.md 2026-12-05), and `og:image` is `favicon.svg`, which most consumers can't render. Operator asked (2026-12-05) for an image per holiday.
+
+| Rule | |
+|---|---|
+| Subject | Generic editorial scene for the holiday — no real people, brands, logos, text or watermarks; nothing that states a fact the page doesn't source |
+| Alt / caption | Plain description of the picture; no factual claims |
+| Credit | No visible watermark. IPTC/XMP metadata + ImageObject JSON-LD: AI-generated (`digitalSourceType` trainedAlgorithmicMedia), CC BY 4.0, credit "isitholiday.today" |
+| Automation | `images/holidays.csv` (filename, page_url, prompt, alt_text, caption, source_ref, publish) → `scripts/gen_images.py` (`uv run`, OpenAI image API) → `public/images/*.webp` + `*.jpg` (OG). Only `publish=yes` rows render |
+
+| Feature | Status |
+|---|---|
+| `images/holidays.csv`: 13 rows (9 per-holiday pages + 4 closure pages) | ✅ |
+| `scripts/gen_images.py`: generate missing images, write WebP (page) + 1200×630 JPEG (OG) with XMP credit/licence/AI metadata | ✅ |
+| `src/lib/imageData.ts` (CSV parser, ImageObject) + `src/images.ts` (`?raw` CSV) + `HeroImage` under the answer box on holiday and closure pages, ImageObject JSON-LD, per-page `og:image` | ✅ |
+| Image sitemap entries (`<image:image>`) for pages that show an image | ✅ |
+| Satori text-card OG images for non-holiday pages *(was the original v3.J scope, `calcengine/src/og/`)* | ❌ later |
+
+**Built (2026-12-05).** 13 images, `gpt-image-2`, quality medium, 1536×1024 → WebP 1200×800 (49–136 KB) + JPEG 1200×630; reviewed on a contact sheet (no text, people or logos). `/about/#image-use` states the CC BY 4.0 terms (`acquireLicensePage`). Add or redo an image: edit the CSV row, then `uv run scripts/gen_images.py --env ~/work/projects/sites/portfolio/portfolio.env [--redo NAME.webp]`. `REVISED.holidayPages` and `REVISED.legal` → 2026-12-05; the CSV is in both page groups' lastmod files.
 
 ### v3.K — First content cluster
 
@@ -640,7 +655,7 @@ A location/type page is **complete** when:
 - Golden-page schema fields all populated (v2.J)
 - ≥3 internal links rendered outside React island
 - JSON-LD: WebPage + BreadcrumbList + FAQPage + relevant Event entries (v2.L)
-- OG image present at `/og/{slug}.png` (v3.J)
+- Holiday pages: hero image + `og:image` from `public/images/` (v3.J)
 - Listed in `sitemap.xml`
 - `lastUpdated` + `dataUpdated` markers visible
 - Cloudflare deploy green; no console errors

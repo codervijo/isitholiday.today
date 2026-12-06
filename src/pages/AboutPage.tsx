@@ -87,6 +87,18 @@ export default function AboutPage() {
             updated.
           </p>
         </section>
+
+        <section id="image-use" className="space-y-3">
+          <h2 className="text-2xl font-bold tracking-tight">Image use</h2>
+          <p>
+            The holiday images on this site are AI-generated illustrations. They are licensed{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2" rel="noopener">
+              CC BY 4.0
+            </a>
+            : you may reuse them, including commercially, if you credit isitholiday.today with a link to
+            https://isitholiday.today/. They show generic scenes, not real people, places or products.
+          </p>
+        </section>
       </article>
     </>
   );

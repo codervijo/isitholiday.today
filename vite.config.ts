@@ -1,11 +1,12 @@
 /// <reference types="vite-react-ssg" />
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
-import { existsSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { CALENDAR_SLUG, CALENDAR_YEAR, ICS_PATH, PDF_PATH, buildIcs, calendarRows } from "./src/lib/calendar";
 import { buildCalendarPdf } from "./src/lib/calendarPdf";
 import { lastmodFor } from "./src/lib/lastmod";
+import { parseImageCsv } from "./src/lib/imageData";
 
 const SITE = "https://isitholiday.today";
 
@@ -14,13 +15,22 @@ const SITE = "https://isitholiday.today";
  * not the build time. No <changefreq>: Google ignores it, and "daily" was
  * false for content pages.
  */
+/** v3.J: published images by page, from the same CSV the pages read. */
+const IMAGE_BY_PAGE = new Map(
+  parseImageCsv(readFileSync(path.resolve(__dirname, "images/holidays.csv"), "utf8")).map((i) => [i.page, i]),
+);
+
 function buildSitemapXml(urls: string[], now: Date): string {
   const entries = [...urls]
     .sort()
-    .map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${lastmodFor(u, now).value}</lastmod></url>`)
+    .map((u) => {
+      const img = IMAGE_BY_PAGE.get(u);
+      const image = img ? `<image:image><image:loc>${SITE}${img.src}</image:loc></image:image>` : "";
+      return `  <url><loc>${SITE}${u}</loc><lastmod>${lastmodFor(u, now).value}</lastmod>${image}</url>`;
+    })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${entries}
 </urlset>
 `;

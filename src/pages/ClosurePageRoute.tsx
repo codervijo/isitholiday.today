@@ -4,6 +4,9 @@ import Seo from "@/components/Seo";
 import { CHECKED, SOURCES, type ClosurePage, type SourceId } from "@/lib/closures";
 import { todayIn, useNow } from "@/lib/today";
 import { lastmodFor } from "@/lib/lastmod";
+import HeroImage from "@/components/HeroImage";
+import { imageFor } from "@/images";
+import { imageObjectSchema } from "@/lib/imageData";
 import { STORES_CHECKED, storeFaq, storesOn, type StoreStatus } from "@/lib/stores";
 
 const SITE = "https://isitholiday.today";
@@ -57,6 +60,7 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
   const today = todayIn("America/New_York", now);
   const days = daysBetween(today, page.date);
   const url = `${SITE}/${page.slug}/`;
+  const image = imageFor(`/${page.slug}/`);
   const usedSources = [...new Set(page.rows.flatMap((r) => r.sources))];
   const stores = storesOn(page.date);
   const faq = [...page.faq, ...storeFaq(page.date, page.holiday, page.date.slice(0, 4))];
@@ -69,6 +73,7 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
       url,
       description: page.description,
       dateModified: lastmodFor(`/${page.slug}/`, now).value,
+      ...(image && { primaryImageOfPage: imageObjectSchema(image) }),
     },
     {
       "@context": "https://schema.org",
@@ -84,7 +89,14 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
 
   return (
     <>
-      <Seo title={page.title} description={page.description} path={`/${page.slug}`} jsonLd={jsonLd} />
+      <Seo
+        title={page.title}
+        description={page.description}
+        path={`/${page.slug}`}
+        image={image && `${SITE}${image.og}`}
+        imageAlt={image?.alt}
+        jsonLd={jsonLd}
+      />
       <Breadcrumbs trail={[{ name: page.holiday, path: `/${page.slug}` }]} />
       <section className="space-y-3 mb-8">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">{page.h1}</h1>
@@ -93,6 +105,8 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
           {page.holiday}: {formatDate(page.date)}. {countdown(days, page.holiday)}
         </p>
       </section>
+
+      {image && <HeroImage image={image} />}
 
       <section>
         <h2 className="text-2xl font-bold tracking-tight mb-4">
