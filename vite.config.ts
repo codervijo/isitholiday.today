@@ -108,6 +108,11 @@ export default defineConfig({
       const missing = PRIORITY_PATHS.filter((u) => !emitted.has(u));
       if (missing.length) throw new Error(`src/lib/priority.ts lists pages the build didn't emit: ${missing.join(", ")}`);
       writeFileSync(path.join(dir, "sitemap.xml"), buildSitemapXml(PRIORITY_PATHS, builtAt));
+      // v3.L: build stamp for the freshness check (.github/workflows/build-freshness.yml).
+      writeFileSync(
+        path.join(dir, "build.json"),
+        JSON.stringify({ builtAt: BUILD_TIME_ISO, commit: process.env.CF_PAGES_COMMIT_SHA ?? null }) + "\n",
+      );
       // v3.D calendar downloads, generated from the same sourced data as the page.
       const stamp = process.env.BUILD_TIME ?? new Date().toISOString();
       const rows = calendarRows(CALENDAR_YEAR);

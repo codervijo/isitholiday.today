@@ -51,7 +51,7 @@ Two-level versioning convention (canonical: `sites/portfolio/AI_AGENTS.md`):
 
 ## 5. Phases
 
-**Biggest hurdle (2027-01-01): getting Google to crawl the site.** Of 43 sitemap URLs, Google has crawled 5 and indexed 3 (`/`, `/usa/`, `/india/bank-holiday/`); 38 have never been fetched. Technical causes are ruled out: the sitemap is read with 0 errors, robots.txt allows Googlebot, pages return 200 with `index,follow`, and each indexed page links to all 42 others. Cause: low site trust (almost no real links). State/country build-outs (v3.M, v3.O) wait until more of the 43 are crawled; v3.K (crawl focus) is next, then v3.L (linkable assets). See `docs/growth.md` 2027-01-01.
+**Biggest hurdle (2027-01-01): getting Google to crawl the site.** Of 43 sitemap URLs, Google has crawled 5 and indexed 3 (`/`, `/usa/`, `/india/bank-holiday/`); 38 have never been fetched. Technical causes are ruled out: the sitemap is read with 0 errors, robots.txt allows Googlebot, pages return 200 with `index,follow`, and each indexed page links to all 42 others. Cause: low site trust (almost no real links). State/country build-outs (v3.N, v3.P) wait until more of the 43 are crawled; v3.K (crawl focus) is next, then v3.M (linkable assets). See `docs/growth.md` 2027-01-01.
 
 | Phase | Theme | Features | Status |
 |---|---|---|---|
@@ -81,12 +81,13 @@ Two-level versioning convention (canonical: `sites/portfolio/AI_AGENTS.md`):
 | **v3.I** | Store holiday hours | Major US chains' hours on Christmas Eve, Christmas, New Year's Eve, New Year's Day — first-party sources only — on the existing closure pages + homepage section | ✅ built 2026-12-05 (6 chains) |
 | **v3.J** | Holiday images + OG | One AI-generated editorial image per holiday page (13), automated generator script, ImageObject JSON-LD, image sitemap, `og:image` | ✅ built 2026-12-05 (Satori cards for other pages later) |
 | **v3.K** | Crawl focus | Homepage block linking 8 priority pages; remove the site-wide "All holiday pages" list (kept only on `/all-locations/`, linked in the footer); sitemap = priority URLs only, from one config array; homepage federal table derived from OPM data for the current US Eastern year (build fails if the year is missing). No page deleted, noindexed, redirected or renamed. **Success check 2027-01-29: ≥6 of the 9 priority URLs indexed (3 today)** | ✅ built 2027-01-01 — check 2027-01-29 |
-| **v3.L** | Linkable assets | Complete, cited 2027 calendars per location with ICS + PDF downloads and subscribable feeds; `/holiday-calendars/` index with CC BY reuse terms — for schools, HR teams and local sites to link to | planned (after v3.K) |
-| **v3.M** | India states build-out | All 28 states + 8 UTs, each from its own state notification + RBI; shipped in batches through the § 8 Scale gate | ⏸ on hold 2027-01-01 — until more of the 43 URLs are crawled |
-| **v3.N** | First content cluster | `/india/upcoming-holidays`, `/india/holiday-calendar-2026` | planned |
-| **v3.O** | More countries | Australia, Germany, France, Japan | ⏸ on hold 2027-01-01 — until more of the 43 URLs are crawled |
-| **v3.P** | Holiday-type pages | bank / school pages per country and state | planned |
-| **v3.Q** | Date-intent pages | day-of-week, next-holiday, this-month, tomorrow slugs | planned |
+| **v3.L** | Rebuild failure alert | Email when the live build is > 12 h old (scheduled GitHub Action reading `/build.json`; GitHub emails on failure). Catches failed builds, the missing-year guard, a dead rebuild Worker or a broken deploy hook | ✅ built 2027-01-01 (Cloudflare deploy-failed email dropped: token can't create alerts) |
+| **v3.M** | Linkable assets | Complete, cited 2027 calendars per location with ICS + PDF downloads and subscribable feeds; `/holiday-calendars/` index with CC BY reuse terms — for schools, HR teams and local sites to link to | planned (after v3.L) |
+| **v3.N** | India states build-out | All 28 states + 8 UTs, each from its own state notification + RBI; shipped in batches through the § 8 Scale gate | ⏸ on hold 2027-01-01 — until more of the 43 URLs are crawled |
+| **v3.O** | First content cluster | `/india/upcoming-holidays`, `/india/holiday-calendar-2026` | planned |
+| **v3.P** | More countries | Australia, Germany, France, Japan | ⏸ on hold 2027-01-01 — until more of the 43 URLs are crawled |
+| **v3.Q** | Holiday-type pages | bank / school pages per country and state | planned |
+| **v3.R** | Date-intent pages | day-of-week, next-holiday, this-month, tomorrow slugs | planned |
 | **v4.A** | Kickoff / decisions lock | Lock JSON schema + ingestion cadence | planned |
 | **v4.B** | Data layer split | `holidays.ts` → per-country JSON | planned |
 | **v4.C** | Freshness markers | git-derived code freshness + manual data-verified date | planned |
@@ -98,7 +99,7 @@ Two-level versioning convention (canonical: `sites/portfolio/AI_AGENTS.md`):
 ## 6. Open questions
 
 - *(append-only log; mark answered with date but never delete)*
-- How do the v3.L linkable assets get found and linked without manual outreach? (2027-01-01)
+- How do the v3.M linkable assets get found and linked without manual outreach? (2027-01-01)
 - **2026-10-05 — v2.H:** does `/` itself become the "what holiday is today" page, or does `/what-holiday-is-today/` stay a separate route? Two pages for one intent would compete with each other.
 - **2026-10-05 — v2.H:** homepage checker default country. It is India today, but the target keywords are US.
 - **Answered 2026-11-23:** `/` *is* the "what holiday is today" page (no separate route); homepage checker defaults to the US.
@@ -216,7 +217,7 @@ Low-difficulty, high-volume US "today" intents. Keyword data comes from Ahrefs a
 | Bank precision — Federal Reserve schedule vs. individual banks, which can vary | — | ✅ | |
 | JSON-LD that matches the visible answer, plus sitemap entries and links from `/` and every page | S | ✅ | Ties into v2.L structured data |
 
-**Overlap:** the US date-intent items in v3.Q are superseded by this phase. The India variants stay in v3.Q.
+**Overlap:** the US date-intent items in v3.R are superseded by this phase. The India variants stay in v3.R.
 
 ### v2.I — Index repair ops ✅ (2026-11-26)
 
@@ -353,7 +354,7 @@ target *is* declared — `lamill.toml [deploy]`).
 
 ### v3.A — Kickoff / decisions lock ✅ (2026-11-25)
 
-Added 2026-11-25 from an operator brief: expand into a US holiday + institutional closure checker. Placed at the head of v3; the prior v3 phases follow as v3.G and v3.J–v3.N (renumbered 2027-01-01: now v3.N–v3.Q).
+Added 2026-11-25 from an operator brief: expand into a US holiday + institutional closure checker. Placed at the head of v3; the prior v3 phases follow as v3.G and v3.J–v3.N (renumbered 2027-01-01: now v3.O–v3.R).
 
 Keyword targets (operator-supplied Ahrefs data, US monthly SV / KD, 2026-11-25; not re-verified here):
 
@@ -575,9 +576,21 @@ Priority URLs (9): `/`, `/usa/`, `/india/bank-holiday/`, `/2027-federal-holiday-
 
 **Built.** `src/lib/priority.ts` (`PRIORITY_PAGES` → sitemap + homepage "Quick answers"; `RELATED` → today ↔ tomorrow links on the mail and bank answer pages); `federalYearTable()` in `src/lib/calendar.ts`, checked at config load in `vite.config.ts`; `InternalLinks` deleted. Year and "today" change only through the scheduled rebuilds (3×/day); a failed build leaves the last good one live. 2028 OPM dates added 2027-01-01 (checked with a simulated 2028-01-01 build); add 2029 during 2028 or builds fail from 2029-01-01.
 
-**Success check (2027-01-29, URL Inspection):** ≥ 6 of the 9 priority URLs indexed (3 are indexed on 2027-01-01). Below that, the lever is links (v3.L), not structure.
+**Success check (2027-01-29, URL Inspection):** ≥ 6 of the 9 priority URLs indexed (3 are indexed on 2027-01-01). Below that, the lever is links (v3.M), not structure.
 
-### v3.L — Linkable assets *(renumbered 2027-01-01; was v3.K)*
+### v3.L — Rebuild failure alert ✅ (built 2027-01-01)
+
+Why: the site is static; "today" and the year change only through the scheduled rebuilds (3–4×/day). A failed build leaves the last good one live with no signal, and v3.K's missing-year guard fails builds on purpose. Added 2027-01-01 by the operator; email chosen as the channel, with a staleness check.
+
+| Feature | Status |
+|---|---|
+| Cloudflare Notifications policy (`pages_event_alert`, production deploy failed) → email | ↷ dropped 2027-01-01 — the fleet CF token can read alert policies but not create them (HTTP 403, needs Notifications: Edit), and changing the token is a manual step. The freshness check below also catches failed builds, within ≤ 15 h instead of minutes |
+| `dist/build.json` (`builtAt`, commit) written at build time, served uncached | ✅ |
+| `.github/workflows/build-freshness.yml`: every 3 h, fetch `https://isitholiday.today/build.json`; fail if `builtAt` is > 12 h old (longest normal gap: 10.5 h between the 08:05 and 18:35 UTC rebuilds). GitHub emails the operator when a scheduled run fails. Independent of Cloudflare, so it also catches a Worker that never runs | ✅ |
+
+Limits: detection takes up to ~15 h (12 h threshold + 3 h check interval). GitHub disables scheduled workflows in a repo with no commits for 60 days (it emails first). No alert on a build that succeeds with wrong data.
+
+### v3.M — Linkable assets *(renumbered 2027-01-01; was v3.K, then v3.L)*
 
 Why: the 2027-01-01 growth reviews confirmed crawl starvation. Google has fetched 5 of 43 URLs, and the one lever not yet tried is real links from other sites. Complete, cited calendars with ICS downloads are what schools, HR teams and local sites link to. Added 2027-01-01 by the operator as the next build.
 
@@ -591,7 +604,7 @@ Why: the 2027-01-01 growth reviews confirmed crawl starvation. Google has fetche
 
 Measure: growth.md entry at ship, KPI = referring domains + downloads/subscriptions. How the assets get found without manual outreach is open (§ 6).
 
-### v3.M — India states build-out *(renumbered 2027-01-01; was v3.L)*
+### v3.N — India states build-out *(renumbered 2027-01-01; was v3.L, then v3.M)*
 
 Why: India's state holiday lists differ a lot from each other and from the central list, so each state page carries its own data. The site has 2 states today (Kerala, Tamil Nadu). Added 2027-01-01 by the operator.
 
@@ -599,9 +612,9 @@ Why: India's state holiday lists differ a lot from each other and from the centr
 |---|---|
 | Source per state/UT: that state's own holiday notification (General Administration Dept. or gazette) + RBI's state-wise list of bank holidays. No state without its own source | ❌ |
 | 28 states + 8 UTs, shipped in batches through the § 8 Scale gate; states that fail the gate fold into `/india/` | ❌ |
-| Each state page: today answer, the state's full year list, bank holidays, sources; feeds a v3.L calendar once it has a sourced year | ❌ |
+| Each state page: today answer, the state's full year list, bank holidays, sources; feeds a v3.M calendar once it has a sourced year | ❌ |
 
-### v3.N — First content cluster *(renumbered 2027-01-01; was v3.K)*
+### v3.O — First content cluster *(renumbered 2027-01-01; was v3.K)*
 
 calcengine generates a 3-page cluster per calculator: main + how-to + formula. Adapted for holidays — each cluster page reuses the same data (`HOLIDAYS`) but emphasizes a different intent. First cluster: `/india/upcoming-holidays`, `/india/holiday-calendar-2026`.
 
@@ -612,7 +625,7 @@ calcengine generates a 3-page cluster per calculator: main + how-to + formula. A
 | Calendar: full year view *(renumbered 2026-09-25; was 5.3)* | `/india/holiday-calendar-2026` | "[loc] holiday calendar 2026" |
 | History: past holidays this year *(renumbered 2026-09-25; was 5.4)* | `/india/holidays-so-far-2026` | "[loc] holidays so far 2026" |
 
-### v3.O — More countries *(renumbered 2027-01-01; was v3.L)*
+### v3.P — More countries *(renumbered 2027-01-01; was v3.L)*
 
 | Slug | Country | Type | Priority | Notes |
 |---|---|---|---|---|
@@ -623,7 +636,7 @@ calcengine generates a 3-page cluster per calculator: main + how-to + formula. A
 | `france` *(renumbered 2026-09-25; was 2.11)* | France | public | Med | 11 jours fériés |
 | `japan` *(renumbered 2026-09-25; was 2.12)* | Japan | public | Med | 16 national holidays |
 
-### v3.P — Holiday-type pages *(renumbered 2027-01-01; was v3.M)*
+### v3.Q — Holiday-type pages *(renumbered 2027-01-01; was v3.M)*
 
 | Slug pattern | Example | Type | Notes |
 |---|---|---|---|
@@ -631,7 +644,7 @@ calcengine generates a 3-page cluster per calculator: main + how-to + formula. A
 | `{country}/school-holiday` *(renumbered 2026-09-25; was 2.21)* | `india/school-holiday`, `usa/school-holiday` | school | Term-break dates per country. **US deferred 2026-11-25** (see v3.A) |
 | `{country}/{state}/bank-holiday` *(renumbered 2026-09-25; was 2.22)* | `usa/california/bank-holiday` | bank | State-level variants where relevant |
 
-### v3.Q — Date-intent pages *(renumbered 2027-01-01; was v3.N)*
+### v3.R — Date-intent pages *(renumbered 2027-01-01; was v3.N)*
 
 | Slug | Search intent |
 |---|---|
@@ -711,7 +724,7 @@ A location/type page is **complete** when:
 
 ### Scale gate
 
-Applies to every new location or holiday-type page (v3.M, v3.O, v3.P, v3.Q and later). Why: Google's scaled content abuse policy targets many near-identical pages made to rank, and Google judges quality site-wide; the site also has almost no crawl capacity (growth.md 2027-01-01). Added 2027-01-01.
+Applies to every new location or holiday-type page (v3.N, v3.P, v3.Q, v3.R and later). Why: Google's scaled content abuse policy targets many near-identical pages made to rank, and Google judges quality site-wide; the site also has almost no crawl capacity (growth.md 2027-01-01). Added 2027-01-01.
 
 | Rule | Status |
 |---|---|
@@ -719,7 +732,7 @@ Applies to every new location or holiday-type page (v3.M, v3.O, v3.P, v3.Q and l
 | **Uniqueness test:** a build-time test fails if a new location page's 8-word-shingle Jaccard with its nearest sibling is > 0.5 (the 2026-12-05 diagnosis measured existing state/country pages at ≤ 0.27) | ❌ |
 | **Batches:** ≤ 10 new URLs per batch; the next batch ships only once ≥ 50% of the previous batch is indexed (automated URL Inspection check) | ❌ |
 | **Current year or nothing:** a page without a sourced list for the current year is left out, not kept stale | ❌ |
-| **Fix existing near-duplicates first:** merge the today/tomorrow answer pairs (banks 0.69, mail 0.68, next-holiday vs tomorrow 0.63) before the first v3.M batch | ❌ |
+| **Fix existing near-duplicates first:** merge the today/tomorrow answer pairs (banks 0.69, mail 0.68, next-holiday vs tomorrow 0.63) before the first v3.N batch | ❌ |
 
 ## 9. Out of scope / don't touch
 

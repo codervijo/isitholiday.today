@@ -1,0 +1,37 @@
+# v3.L: alert when the live site stops being rebuilt.
+#
+# The site is static: "today" and the year change only when Cloudflare Pages
+# rebuilds it (workers/daily-rebuild/ fires a deploy hook 4x a day). If builds
+# fail, or the Worker or hook stops working, the last good build stays live
+# silently. This checks the live build stamp from outside Cloudflare; when a
+# scheduled run fails, GitHub emails the repo owner.
+#
+# Threshold: the longest normal gap is 10.5 h (08:05 -> 18:35 UTC rebuilds).
+# Note: GitHub disables scheduled workflows after 60 days without a commit
+# (it emails first).
+name: build-freshness
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Live build is less than 12 hours old
+        run: |
+          set -euo pipefail
+          json=$(curl -fsS --retry 3 --retry-delay 20 "https://isitholiday.today/build.json?t=$(date +%s)")
+          built=$(jq -r .builtAt <<<"$json")
+          commit=$(jq -r '.commit // "unknown"' <<<"$json")
+          age_h=$(( ($(date -u +%s) - $(date -u -d "$built" +%s)) / 3600 ))
+          echo "builtAt=$built commit=$commit age=${age_h}h"
+          if [ "$age_h" -ge 12 ]; then
+            echo "::error title=isitholiday.today not rebuilt::Live build is ${age_h}h old (built $built, commit $commit). Check the Cloudflare Pages deployments and the isitholiday-daily-rebuild Worker."
+            exit 1
+          fi

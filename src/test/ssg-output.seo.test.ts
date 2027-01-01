@@ -522,3 +522,12 @@ describe("v3.K — crawl focus", () => {
     expect(() => federalYearTable(2099)).toThrow(/Add 2099's dates from opm\.gov/);
   });
 });
+
+describe("v3.L — build stamp for the freshness alert", () => {
+  it("dist/build.json has the build instant, not in the sitemap", () => {
+    const b = JSON.parse(readFileSync(path.join(distDir, "build.json"), "utf8"));
+    expect(b.builtAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
+    expect(Date.now() - Date.parse(b.builtAt)).toBeLessThan(7 * 24 * 3600_000);
+    expect(readFileSync(path.join(distDir, "sitemap.xml"), "utf8")).not.toContain("build.json");
+  });
+});
