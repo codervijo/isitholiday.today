@@ -1,9 +1,10 @@
 import AnswerBlock from "@/components/AnswerBlock";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import InternalLinks from "@/components/InternalLinks";
 import Seo from "@/components/Seo";
 import type { AnswerPage } from "@/lib/answerPages";
+import { Link } from "react-router-dom";
 import { lastmodFor } from "@/lib/lastmod";
+import { RELATED } from "@/lib/priority";
 import { useNow } from "@/lib/today";
 
 const SITE = "https://isitholiday.today";
@@ -38,6 +39,17 @@ export default function AnswerPageRoute({ page }: { page: AnswerPage }) {
 
       <AnswerBlock kind={page.kind} upcomingHeading={page.upcomingHeading} />
 
+      {(RELATED[`/${page.slug}/`] ?? []).length > 0 && (
+        <p className="mt-6 text-sm">
+          Related:{" "}
+          {RELATED[`/${page.slug}/`].map((r) => (
+            <Link key={r.path} to={r.path} className="font-medium text-primary underline underline-offset-4">
+              {r.label}
+            </Link>
+          ))}
+        </p>
+      )}
+
       <section className="mt-12 border-t pt-10 space-y-4 max-w-3xl">
         <h2 className="text-2xl font-bold tracking-tight">{page.explainer.heading}</h2>
         {page.explainer.paragraphs.map((p) => (
@@ -59,7 +71,6 @@ export default function AnswerPageRoute({ page }: { page: AnswerPage }) {
         </section>
       )}
 
-      <InternalLinks excludeSlug={page.slug} />
     </>
   );
 }

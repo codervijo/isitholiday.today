@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { PAGES } from "../lib/data";
 import { CLOSURE_PAGES } from "../lib/closures";
@@ -12,6 +12,8 @@ import { upcomingClosures } from "../lib/seasonal";
 import { todayIn } from "../lib/today";
 import { storeFaq, storesOn } from "../lib/stores";
 import { parseImageCsv } from "../lib/imageData";
+import { PRIORITY_PAGES, PRIORITY_PATHS, RELATED } from "../lib/priority";
+import { federalYearTable } from "../lib/calendar";
 
 const repoRoot = path.resolve(__dirname, "../..");
 const distDir = path.join(repoRoot, "dist");
@@ -105,9 +107,13 @@ describe("Crawl surface — sitemap.xml + robots.txt", () => {
     expect(sitemap).toContain('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
   });
 
-  it("sitemap.xml lists exactly the static routes that were emitted (no extras, no missing)", () => {
+  it("v3.K: sitemap.xml lists exactly the priority URLs (src/lib/priority.ts)", () => {
     const sitemap = readFileSync(path.join(distDir, "sitemap.xml"), "utf8");
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs.sort()).toEqual(PRIORITY_PATHS.map((u) => `${SITE}${u}`).sort());
+  });
+
+  it("every route is still emitted as static HTML (v3.K removes none)", () => {
     const expected = [
       `${SITE}/`,
       `${SITE}/holiday-checker/`,
@@ -121,8 +127,9 @@ describe("Crawl surface — sitemap.xml + robots.txt", () => {
       `${SITE}/terms/`,
       `${SITE}/all-locations/`,
       ...PAGES.map((p) => `${SITE}/${p.slug}/`),
-    ].sort();
-    expect(locs.sort()).toEqual(expected);
+    ];
+    expect(expected).toHaveLength(43);
+    for (const u of expected) expect(existsSync(path.join(distDir, u.replace(SITE, ""), "index.html")), u).toBe(true);
   });
 
   it("each sitemap entry has a W3C <lastmod> and no <changefreq>", () => {
@@ -195,8 +202,8 @@ describe("v2.G — holiday closure pages", () => {
     });
   });
 
-  it("every page links to every closure page", () => {
-    const html = readDistHtml("");
+  it("/all-locations/ links to every closure page", () => {
+    const html = readDistHtml("all-locations");
     for (const p of CLOSURE_PAGES) expect(html).toContain(`href="/${p.slug}/"`);
   });
 });
@@ -233,9 +240,9 @@ describe("v2.H — US answer pages", () => {
     });
   });
 
-  it("home links to every answer page and shows today's answer", () => {
+  it("/all-locations/ links to every answer page; home shows today's answer", () => {
+    for (const p of ANSWER_PAGES) expect(readDistHtml("all-locations")).toContain(`href="/${p.slug}/"`);
     const html = readDistHtml("");
-    for (const p of ANSWER_PAGES) expect(html).toContain(`href="/${p.slug}/"`);
     expect(html).toMatch(/Answer for (<!-- -->)?[A-Z][a-z]+day, /);
   });
 });
@@ -274,8 +281,8 @@ describe("v3.C — one page per US federal holiday", () => {
     });
   });
 
-  it("home links to every holiday page", () => {
-    const html = readDistHtml("");
+  it("/all-locations/ links to every holiday page", () => {
+    const html = readDistHtml("all-locations");
     for (const d of HOLIDAY_DEFS) expect(html).toContain(`href="/${d.slug}/"`);
   });
 });
@@ -390,14 +397,13 @@ describe("lastmod — sitemap, JSON-LD dateModified and the build agree", () => 
   it("daily pages use local midnight in their own timezone", () => {
     const byPath = Object.fromEntries(entries().map((e) => [e.path, e.lastmod]));
     expect(byPath["/"]).toMatch(/T00:00:00-0[45]:00$/);
-    expect(byPath["/usa/california/"]).toMatch(/T00:00:00-0[78]:00$/);
-    expect(byPath["/usa/texas/"]).toMatch(/T00:00:00-0[56]:00$/);
-    expect(byPath["/india/"]).toMatch(/T00:00:00\+05:30$/);
+    expect(byPath["/banks-open-today/"]).toMatch(/T00:00:00-0[45]:00$/);
+    expect(byPath["/india/bank-holiday/"]).toMatch(/T00:00:00\+05:30$/);
   });
 
   it("content pages carry a plain date (no build timestamp)", () => {
     const byPath = Object.fromEntries(entries().map((e) => [e.path, e.lastmod]));
-    for (const p of ["/privacy/", "/terms/", "/about/", "/all-locations/", "/christmas-eve/", "/veterans-day/", `/${CALENDAR_SLUG}/`])
+    for (const p of ["/mlk-day/", `/${CALENDAR_SLUG}/`])
       expect(byPath[p], p).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
@@ -412,7 +418,7 @@ describe("lastmod — sitemap, JSON-LD dateModified and the build agree", () => 
           checked++;
         }
     }
-    expect(checked).toBeGreaterThan(20);
+    expect(checked).toBeGreaterThanOrEqual(5);
   });
 });
 
@@ -453,7 +459,66 @@ describe("v3.J — holiday images", () => {
   it("sitemap lists each image on its page and nothing else", () => {
     const xml = readFileSync(path.join(distDir, "sitemap.xml"), "utf8");
     const locs = [...xml.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map((m) => m[1]).sort();
-    expect(locs).toEqual(images.map((i) => `${SITE}${i.src}`).sort());
-    for (const i of images) expect(xml).toContain(`<loc>${SITE}${i.page}</loc>`);
+    const listed = images.filter((i) => PRIORITY_PATHS.includes(i.page));
+    expect(locs).toEqual(listed.map((i) => `${SITE}${i.src}`).sort());
+  });
+});
+
+describe("v3.K — crawl focus", () => {
+  const pages = (): string[] => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(path.join(dir, e.name)) : e.name === "index.html" ? [path.join(dir, e.name)] : [],
+      );
+    return walk(distDir).map((f) => {
+      const rel = path.relative(distDir, path.dirname(f)).replace(/\\/g, "/");
+      return rel ? `/${rel}/` : "/";
+    });
+  };
+
+  it("home links every priority page with its anchor text, near the top", () => {
+    const html = readDistHtml("").replace(/<!-- -->/g, "").replace(/&#x27;|&#39;/g, "'");
+    const block = html.slice(html.indexOf('aria-label="Quick answers"'));
+    for (const p of PRIORITY_PAGES.filter((x) => x.label)) expect(block).toContain(`href="${p.path}"`);
+    for (const p of PRIORITY_PAGES.filter((x) => x.label)) expect(block).toContain(`>${p.label}</a>`);
+    expect(html.indexOf('aria-label="Quick answers"')).toBeLessThan(html.indexOf("Common questions"));
+  });
+
+  it("no page carries the site-wide \"All holiday pages\" list", () => {
+    for (const u of pages()) expect(readDistHtml(u.replace(/^\/|\/$/g, "")), u).not.toContain("All holiday pages");
+  });
+
+  it("no orphans: every page is ≤ 2 clicks from home in static HTML", () => {
+    const home = readDistHtml("");
+    expect(home).toContain('href="/all-locations/"');
+    const all = readDistHtml("all-locations");
+    for (const u of pages()) {
+      if (u === "/" || u === "/all-locations/") continue;
+      expect(home.includes(`href="${u}"`) || all.includes(`href="${u}"`), u).toBe(true);
+    }
+  });
+
+  it("home federal table is the current US Eastern year, from OPM data; no earlier year on the page", () => {
+    const year = Number(todayIn("America/New_York", new Date()).slice(0, 4));
+    const html = readDistHtml("").replace(/<!-- -->/g, "").replace(/&#x27;|&#39;/g, "'");
+    expect(html).toContain(`${year} US federal holidays</h2>`);
+    for (const r of federalYearTable(year).rows) expect(html).toContain(`<td class="px-4 py-3">${r.name}</td>`);
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+    expect(text).not.toMatch(new RegExp(`\\b${year - 1}\\b`));
+    // Closure pages are linked from home only while they're in the "Coming up" window.
+    const upcoming = new Set(upcomingClosures(todayIn("America/New_York", new Date())).map((d) => d.path));
+    for (const c of CLOSURE_PAGES)
+      if (!upcoming.has(`/${c.slug}/`)) expect(html, c.slug).not.toContain(`href="/${c.slug}/"`);
+  });
+
+  it("today/tomorrow pairs link to each other in the page body", () => {
+    for (const [from, links] of Object.entries(RELATED)) {
+      const html = readDistHtml(from.replace(/^\/|\/$/g, "")).replace(/&#x27;|&#39;/g, "'");
+      for (const l of links) expect(html, from).toContain(`href="${l.path}">${l.label}</a>`);
+    }
+  });
+
+  it("federalYearTable throws a clear error when OPM data for the year is missing", () => {
+    expect(() => federalYearTable(2099)).toThrow(/Add 2099's dates from opm\.gov/);
   });
 });

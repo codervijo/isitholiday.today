@@ -2,7 +2,6 @@ import { useParams } from "react-router-dom";
 import Breadcrumbs, { locationTrail } from "@/components/Breadcrumbs";
 import Calculator from "@/components/Calculator";
 import { GoldenBody, GoldenFaq, GoldenHeader, faqJsonLd } from "@/components/GoldenSections";
-import InternalLinks from "@/components/InternalLinks";
 import Seo from "@/components/Seo";
 import StateInstitutions from "@/components/StateInstitutions";
 import UpcomingHolidays from "@/components/UpcomingHolidays";
@@ -60,7 +59,6 @@ export default function SeoPageRoute() {
 
       <GoldenFaq content={page} />
 
-      <InternalLinks excludeSlug={page.slug} />
     </>
   );
 }

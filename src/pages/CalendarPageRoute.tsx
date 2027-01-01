@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import InternalLinks from "@/components/InternalLinks";
 import Seo from "@/components/Seo";
 import {
   CAL_COLUMNS,
@@ -171,7 +170,6 @@ export default function CalendarPageRoute() {
         </ul>
       </section>
 
-      <InternalLinks excludeSlug={CALENDAR_SLUG} />
     </>
   );
 }

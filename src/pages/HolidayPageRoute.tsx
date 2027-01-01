@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
-import InternalLinks from "@/components/InternalLinks";
 import Seo from "@/components/Seo";
 import {
   INSTITUTIONS,
@@ -45,7 +44,6 @@ export default function HolidayPageRoute({ def }: { def: HolidayDef }) {
         />
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-5">Is {def.name} a bank holiday?</h1>
         <p>This site has no official dates for the next {def.name} yet. They will be added once published.</p>
-        <InternalLinks excludeSlug={def.slug} />
       </>
     );
   }
@@ -186,7 +184,6 @@ export default function HolidayPageRoute({ def }: { def: HolidayDef }) {
         </ul>
       </section>
 
-      <InternalLinks excludeSlug={def.slug} />
     </>
   );
 }

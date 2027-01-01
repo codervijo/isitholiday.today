@@ -26,9 +26,9 @@ import { scopeTimeZone, todayIn } from "./today";
 
 /** Last revision date of each content group's copy/data. Bump when you change it. */
 export const REVISED = {
-  closures: "2026-12-06",
-  holidayPages: "2026-12-06",
-  calendar: "2026-11-26",
+  closures: "2027-01-01",
+  holidayPages: "2027-01-01",
+  calendar: "2027-01-01",
   legal: "2026-12-06",
   allLocations: "2026-11-26",
 } as const;

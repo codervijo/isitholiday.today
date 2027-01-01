@@ -2,10 +2,13 @@ import { Link } from "react-router-dom";
 import AnswerBlock from "@/components/AnswerBlock";
 import Calculator from "@/components/Calculator";
 import { HOME_ANSWER } from "@/lib/answerPages";
-import InternalLinks from "@/components/InternalLinks";
 import SeasonalClosures from "@/components/SeasonalClosures";
 import Seo from "@/components/Seo";
 import { webAppSchema } from "@/lib/schema";
+import { federalYearTable } from "@/lib/calendar";
+import { PRIORITY_PAGES } from "@/lib/priority";
+import { BUILD_TIME, todayIn } from "@/lib/today";
+import { US_SOURCES, US_TZ } from "@/lib/usAnswers";
 
 const HOLIDAY_TYPES = [
   {
@@ -22,19 +25,26 @@ const HOLIDAY_TYPES = [
   },
 ];
 
-const FED_2026 = [
-  { name: "New Year's Day", date: "Thu, Jan 1, 2026", observed: null },
-  { name: "Martin Luther King Jr. Day", date: "Mon, Jan 19, 2026", observed: null },
-  { name: "Washington's Birthday (Presidents' Day)", date: "Mon, Feb 16, 2026", observed: null },
-  { name: "Memorial Day", date: "Mon, May 25, 2026", observed: null },
-  { name: "Juneteenth National Independence Day", date: "Fri, Jun 19, 2026", observed: null },
-  { name: "Independence Day", date: "Sat, Jul 4, 2026", observed: "Fri, Jul 3" },
-  { name: "Labor Day", date: "Mon, Sep 7, 2026", observed: null },
-  { name: "Columbus Day", date: "Mon, Oct 12, 2026", observed: null },
-  { name: "Veterans Day", date: "Wed, Nov 11, 2026", observed: null },
-  { name: "Thanksgiving Day", date: "Thu, Nov 26, 2026", observed: null },
-  { name: "Christmas Day", date: "Fri, Dec 25, 2026", observed: null },
-];
+/** v3.K: the federal table's year = the current US Eastern year at build time (throws if OPM data is missing). */
+const FED_YEAR = Number(todayIn(US_TZ, BUILD_TIME).slice(0, 4));
+const FED = federalYearTable(FED_YEAR);
+
+const short = (iso: string) =>
+  new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+const long = (iso: string, opts: Intl.DateTimeFormatOptions) =>
+  new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
+
+/** A weekend-shift example from the same year's data, for the FAQ; none if no holiday shifts. */
+const SHIFT = FED.rows.find((r) => r.observed);
+const SHIFT_EXAMPLE = SHIFT
+  ? ` ${SHIFT.name} ${FED_YEAR} falls on ${long(SHIFT.date, { weekday: "long", month: "long", day: "numeric" })}, so it's observed ${long(SHIFT.observed!, { weekday: "long", month: "long", day: "numeric" })}.`
+  : "";
 
 const FAQS = [
   {
@@ -51,7 +61,7 @@ const FAQS = [
   },
   {
     q: "What happens when a holiday falls on a weekend?",
-    a: "Many countries shift the observed day to the nearest weekday. In the US, a federal holiday on a Saturday is usually observed the preceding Friday, and one on a Sunday the following Monday. Independence Day 2026 falls on Saturday, July 4, so it's observed Friday, July 3.",
+    a: "Many countries shift the observed day to the nearest weekday. In the US, a federal holiday on a Saturday is usually observed the preceding Friday, and one on a Sunday the following Monday." + SHIFT_EXAMPLE,
   },
   {
     q: "Which countries are covered?",
@@ -104,6 +114,23 @@ export default function Index() {
 
       <AnswerBlock kind={HOME_ANSWER.kind} upcomingHeading={HOME_ANSWER.upcomingHeading} />
 
+      {/* v3.K: the priority pages (src/lib/priority.ts). */}
+      <nav aria-label="Quick answers" className="mt-10 rounded-xl border p-5">
+        <h2 className="text-xl font-bold tracking-tight mb-3">Quick answers</h2>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {PRIORITY_PAGES.filter((p) => p.label).map((p) => (
+            <li key={p.path}>
+              <Link
+                to={p.path}
+                className="block rounded-md border px-3 py-2 font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+              >
+                {p.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <SeasonalClosures />
 
       <section className="mt-12 border-t pt-10 mb-6 space-y-2">
@@ -141,11 +168,11 @@ export default function Index() {
         </div>
       </section>
 
-      {/* 2026 US federal table */}
+      {/* US federal table: current year, from OPM data */}
       <section className="mt-12 border-t pt-10">
-        <h2 className="text-2xl font-bold tracking-tight mb-1">2026 US federal holidays</h2>
+        <h2 className="text-2xl font-bold tracking-tight mb-1">{FED_YEAR} US federal holidays</h2>
         <p className="text-muted-foreground max-w-2xl mb-6">
-          All 11 federal holidays for 2026 with their observed dates. When a holiday lands on a
+          All {FED.rows.length} federal holidays for {FED_YEAR} with their observed dates. When a holiday lands on a
           weekend, the federal government shifts the day off to the nearest weekday.
         </p>
         <div className="overflow-hidden rounded-lg border">
@@ -158,18 +185,23 @@ export default function Index() {
               </tr>
             </thead>
             <tbody>
-              {FED_2026.map((h) => (
+              {FED.rows.map((h) => (
                 <tr key={h.name} className="border-t">
                   <td className="px-4 py-3">{h.name}</td>
-                  <td className="px-4 py-3">{h.date}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{h.observed ?? "—"}</td>
+                  <td className="px-4 py-3">{short(h.date)}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{h.observed ? short(h.observed) : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Source: 5 U.S.C. 6103. Observed dates shown where they differ from the calendar date.
+          {FED.extra.map((e) => `${short(e.date)} is also a federal day off: ${e.name}. `).join("")}
+          Source:{" "}
+          <a href={US_SOURCES.opm.url} className="underline underline-offset-2" rel="noopener">
+            {US_SOURCES.opm.label}
+          </a>{" "}
+          (5 U.S.C. 6103). Observed dates shown where they differ from the calendar date.
         </p>
       </section>
 
@@ -186,7 +218,6 @@ export default function Index() {
         </div>
       </section>
 
-      <InternalLinks excludeSlug="" />
     </>
   );
 }

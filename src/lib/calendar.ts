@@ -138,3 +138,40 @@ export function buildIcs(rows: CalendarRow[], year: number, stamp: string): stri
   lines.push("END:VCALENDAR");
   return lines.map(fold).join("\r\n") + "\r\n";
 }
+
+export interface FederalYearRow {
+  name: string;
+  date: string;
+  /** The weekday federal offices take off, when it differs from `date`. */
+  observed: string | null;
+}
+
+/**
+ * v3.K: the year's federal holidays from OPM data (src/lib/holidays.ts), one
+ * row per holiday with its observed weekday. `extra` = observed days off in
+ * this year for a holiday dated in the next one (Jan 1, 2028 → Dec 31, 2027).
+ * Throws when OPM dates for the year aren't in the data, so the build fails
+ * instead of showing a stale year.
+ */
+export function federalYearTable(year: number): { rows: FederalYearRow[]; extra: DatedName[] } {
+  const inYear = CALENDARS.federal.filter((h) => h.date.startsWith(`${year}-`));
+  const names = new Set(inYear.map((h) => stripObserved(h.name)));
+  if (names.size < 11)
+    throw new Error(
+      `federalYearTable(${year}): only ${names.size} of 11 OPM federal holidays for ${year} are in src/lib/holidays.ts. ` +
+        `Add ${year}'s dates from opm.gov/policy-data-oversight/pay-leave/federal-holidays/ before building.`,
+    );
+  const near = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) <= 86_400_000;
+  const all = CALENDARS.federal;
+  const rows = inYear
+    .filter((h) => !/observed/i.test(h.name))
+    .map((h) => ({
+      name: h.name,
+      date: h.date,
+      observed: all.find((o) => /observed/i.test(o.name) && stripObserved(o.name) === h.name && near(o.date, h.date))?.date ?? null,
+    }));
+  const extra = inYear.filter(
+    (o) => /observed/i.test(o.name) && !rows.some((r) => r.observed === o.date),
+  );
+  return { rows, extra };
+}

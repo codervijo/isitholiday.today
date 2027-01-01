@@ -3,14 +3,28 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { CALENDAR_SLUG, CALENDAR_YEAR, ICS_PATH, PDF_PATH, buildIcs, calendarRows } from "./src/lib/calendar";
+import { CALENDAR_YEAR, ICS_PATH, PDF_PATH, buildIcs, calendarRows, federalYearTable } from "./src/lib/calendar";
 import { buildCalendarPdf } from "./src/lib/calendarPdf";
 import { lastmodFor } from "./src/lib/lastmod";
 import { parseImageCsv } from "./src/lib/imageData";
+import { PRIORITY_PATHS } from "./src/lib/priority";
+import { todayIn } from "./src/lib/today";
+import { US_TZ } from "./src/lib/usAnswers";
 
 const SITE = "https://isitholiday.today";
 
+// One instant shared by the SSR pass and the client bundle (src/lib/today.ts).
+// Pinned in the env so a second evaluation of this config in the same build
+// (client + SSR passes) cannot mint a different instant.
+const BUILD_TIME_ISO = (process.env.BUILD_TIME ??= new Date().toISOString());
+
+// v3.K: the homepage federal table shows the current US Eastern year. Fail the
+// build here, with the fix in the message, if OPM dates for it aren't in the data.
+federalYearTable(Number(todayIn(US_TZ, new Date(BUILD_TIME_ISO)).slice(0, 4)));
+
 /**
+ * v3.K: the sitemap lists only PRIORITY_PATHS (src/lib/priority.ts); every
+ * other page stays live and linked from /all-locations/.
  * <lastmod> = when the page's main content last changed (src/lib/lastmod.ts),
  * not the build time. No <changefreq>: Google ignores it, and "daily" was
  * false for content pages.
@@ -52,31 +66,7 @@ function devSitemapPlugin(): Plugin {
       server.middlewares.use("/sitemap.xml", async (req, res, next) => {
         if (req.method !== "GET" && req.method !== "HEAD") return next();
         try {
-          const mod = await server.ssrLoadModule("/src/lib/data.ts");
-          const pages = (mod as { PAGES: { slug: string }[] }).PAGES;
-          const closures = (
-            (await server.ssrLoadModule("/src/lib/closures.ts")) as { CLOSURE_PAGES: { slug: string }[] }
-          ).CLOSURE_PAGES;
-          const answers = (
-            (await server.ssrLoadModule("/src/lib/answerPages.ts")) as { ANSWER_PAGES: { slug: string }[] }
-          ).ANSWER_PAGES;
-          const holidays = (
-            (await server.ssrLoadModule("/src/lib/holidayPages.ts")) as { HOLIDAY_DEFS: { slug: string }[] }
-          ).HOLIDAY_DEFS;
-          const urls = [
-            "/",
-            ...answers.map((p) => `/${p.slug}/`),
-            "/holiday-checker/",
-            ...closures.map((p) => `/${p.slug}/`),
-            ...holidays.map((p) => `/${p.slug}/`),
-            `/${CALENDAR_SLUG}/`,
-            "/religious-holiday-today/",
-            "/all-locations/",
-            "/about/",
-            "/privacy/",
-            "/terms/",
-            ...pages.map((p) => `/${p.slug}/`),
-          ];
+          const urls = PRIORITY_PATHS;
           res.setHeader("Content-Type", "application/xml; charset=utf-8");
           res.end(buildSitemapXml(urls, new Date()));
         } catch (err) {
@@ -89,12 +79,9 @@ function devSitemapPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), devSitemapPlugin()],
-  // One instant shared by the SSR pass and the client bundle, so the first
-  // client render reproduces the static HTML exactly. See src/lib/today.ts.
-  // Pinned in the env so a second evaluation of this config in the same build
-  // (client + SSR passes) cannot mint a different instant.
+  // Build instant: see BUILD_TIME_ISO above.
   define: {
-    __BUILD_TIME__: JSON.stringify((process.env.BUILD_TIME ??= new Date().toISOString())),
+    __BUILD_TIME__: JSON.stringify(BUILD_TIME_ISO),
   },
   resolve: {
     alias: {
@@ -117,7 +104,10 @@ export default defineConfig({
         rmSync(path.join(dir, "404"), { recursive: true, force: true });
       }
       const builtAt = new Date(process.env.BUILD_TIME ?? Date.now());
-      writeFileSync(path.join(dir, "sitemap.xml"), buildSitemapXml(urlsFromDist(dir), builtAt));
+      const emitted = new Set(urlsFromDist(dir));
+      const missing = PRIORITY_PATHS.filter((u) => !emitted.has(u));
+      if (missing.length) throw new Error(`src/lib/priority.ts lists pages the build didn't emit: ${missing.join(", ")}`);
+      writeFileSync(path.join(dir, "sitemap.xml"), buildSitemapXml(PRIORITY_PATHS, builtAt));
       // v3.D calendar downloads, generated from the same sourced data as the page.
       const stamp = process.env.BUILD_TIME ?? new Date().toISOString();
       const rows = calendarRows(CALENDAR_YEAR);

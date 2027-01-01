@@ -1,7 +1,6 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Calculator from "@/components/Calculator";
 import { GoldenBody, GoldenFaq, GoldenHeader, faqJsonLd } from "@/components/GoldenSections";
-import InternalLinks from "@/components/InternalLinks";
 import Seo from "@/components/Seo";
 import { webAppSchema } from "@/lib/schema";
 import { CHECKER_PAGE } from "@/lib/data";
@@ -27,7 +26,6 @@ export default function CalculatorPage() {
       <Calculator />
       <GoldenBody content={CHECKER_PAGE} introHeading="What the holiday checker covers" />
       <GoldenFaq content={CHECKER_PAGE} />
-      <InternalLinks excludeSlug="holiday-checker" />
     </>
   );
 }

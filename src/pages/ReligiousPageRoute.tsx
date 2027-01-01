@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
-import InternalLinks from "@/components/InternalLinks";
 import Seo from "@/components/Seo";
 import {
   FAITHS,
@@ -188,7 +187,6 @@ export default function ReligiousPageRoute() {
         </dl>
       </section>
 
-      <InternalLinks excludeSlug={RELIGIOUS_SLUG} />
     </>
   );
 }

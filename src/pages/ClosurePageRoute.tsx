@@ -1,5 +1,4 @@
 import Breadcrumbs from "@/components/Breadcrumbs";
-import InternalLinks from "@/components/InternalLinks";
 import Seo from "@/components/Seo";
 import { CHECKED, SOURCES, type ClosurePage, type SourceId } from "@/lib/closures";
 import { todayIn, useNow } from "@/lib/today";
@@ -223,7 +222,6 @@ export default function ClosurePageRoute({ page }: { page: ClosurePage }) {
         </ul>
       </section>
 
-      <InternalLinks excludeSlug={page.slug} />
     </>
   );
 }

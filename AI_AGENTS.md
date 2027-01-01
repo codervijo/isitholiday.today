@@ -21,7 +21,7 @@ A programmatic-SEO site that answers one high-frequency query: *"Is today a holi
 - `src/App.tsx` — `<Routes>`: `/`, `/holiday-checker`, `/:country`, `/:country/:state`, `*`
 - `src/index.css` — Tailwind base/components/utilities + shadcn CSS variables
 - `src/components/Calculator.tsx` — single source-of-truth holiday-answer widget (props for prefill)
-- `src/components/Layout.tsx`, `Seo.tsx`, `NavLink.tsx`, `InternalLinks.tsx` — shared shells
+- `src/components/Layout.tsx`, `Seo.tsx`, `NavLink.tsx` — shared shells (v3.K removed the site-wide `InternalLinks` list; the full list is `/all-locations/` only)
 - `src/components/ui/` — shadcn primitives (`button`, `card`, `input`, `label`, `select`)
 - `src/lib/holiday.ts` — pure `getTodayHoliday()` calc; no UI
 - `src/lib/holidays.ts` — typed holiday seed data (India + USA)
@@ -96,7 +96,7 @@ curl -sL  https://isitholiday.today/robots.txt | tail -3                # expect
 - The parent `sites/` Makefile and `dev_container.sh` — shared across all sibling projects.
 
 ## Status
-- **Biggest hurdle (2027-01-01): getting Google to crawl the site.** Of 43 sitemap URLs, Google has crawled 5 and indexed 3 (`/`, `/usa/`, `/india/bank-holiday/`); 38 have never been fetched. Technical causes are ruled out: the sitemap is read with 0 errors, robots.txt allows Googlebot, pages return 200 with `index,follow`, and each indexed page links to all 42 others. Cause: low site trust (almost no real links). State/country build-outs (v3.L, v3.N) wait until more of the 43 are crawled; v3.K (linkable assets) is the next lever. See `docs/growth.md` 2027-01-01.
+- **Biggest hurdle (2027-01-01): getting Google to crawl the site.** Of 43 sitemap URLs, Google has crawled 5 and indexed 3 (`/`, `/usa/`, `/india/bank-holiday/`); 38 have never been fetched. Technical causes are ruled out: the sitemap is read with 0 errors, robots.txt allows Googlebot, pages return 200 with `index,follow`, and each indexed page links to all 42 others. Cause: low site trust (almost no real links). State/country build-outs (v3.M, v3.O) wait until more of the 43 are crawled; v3.K (crawl focus) is next, then v3.L (linkable assets). See `docs/growth.md` 2027-01-01.
 - **Stack settled:** Vite 6 + React 18 + TypeScript + Tailwind 3 + shadcn/ui + pnpm + `vite-react-ssg`.
 - **Live on production:** `https://isitholiday.today` auto-deploys from `main`. 11 static HTML pages indexable, sitemap.xml: 43 URLs (v2.G, v2.H, v2.K legal, v2.L all-locations, v3.B–v3.E, v3.G UK + Canada); lastmod = content-change date (src/lib/lastmod.ts), not build time.
 - **Earlier dead end (do not retry):** Astro + MUI (CJS/ESM interop crash).
@@ -165,7 +165,7 @@ Vite 6 + React 18 + TypeScript, prerendered to static HTML with `vite-react-ssg`
 2. **US answer-engine pages.** One page per closure intent: what holiday is today, is tomorrow a holiday, next holiday, federal holiday today, post office open today, mail today, banks open today. Each page answers above the fold, then gives the schedule, what's open and closed, exceptions, and sources. Built in `docs/prd.md` v2.H (`src/lib/usAnswers.ts`, `src/lib/answerPages.ts`).
 3. **Existing location pages.** These are the 9 US and India country, state, and bank pages, brought up to the golden-page bar (v2.J).
 4. **More countries and calendar clusters** (v3).
-5. **Linkable assets** (v3.K, next): complete, cited calendars per location with ICS + PDF downloads and subscribable feeds, indexed at `/holiday-calendars/`, CC BY 4.0 reuse — built to earn links, the one untested lever (`docs/growth.md` 2027-01-01).
+5. **Linkable assets** (v3.L, after v3.K crawl focus): complete, cited calendars per location with ICS + PDF downloads and subscribable feeds, indexed at `/holiday-calendars/`, CC BY 4.0 reuse — built to earn links, the one untested lever (`docs/growth.md` 2027-01-01).
 
 Pages are mostly reference/tool pages with short explanatory prose. The prose must not state any fact that lacks a source.
 
