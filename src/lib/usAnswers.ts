@@ -53,6 +53,7 @@ export interface DatedName {
 // the remaining 2026 holidays, and all of 2027. Footnote for 2027: "Post Offices
 // will be open on Friday, June 18, and Friday, Dec. 24, and deliveries will occur
 // as normal." So USPS does NOT shift Saturday holidays to Friday the way OPM does.
+// Rechecked 2027-01-01: the page still lists only 2026 and 2027; 2028 not published yet.
 export const POSTAL_HOLIDAYS: DatedName[] = [
   { date: "2026-11-26", name: "Thanksgiving Day" },
   { date: "2026-12-25", name: "Christmas Day" },

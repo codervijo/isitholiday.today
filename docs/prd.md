@@ -573,7 +573,7 @@ Priority URLs (9): `/`, `/usa/`, `/india/bank-holiday/`, `/2027-federal-holiday-
 | Homepage federal table = current US Eastern year from OPM data (`src/lib/holidays.ts`), no hard-coded dates; build fails with a clear error if that year's OPM dates are missing. FAQ example derived the same way | ✅ |
 | No "2026" on the homepage; no homepage links to the 2026 Christmas Eve / Christmas / New Year's Eve pages | ✅ |
 
-**Built.** `src/lib/priority.ts` (`PRIORITY_PAGES` → sitemap + homepage "Quick answers"; `RELATED` → today ↔ tomorrow links on the mail and bank answer pages); `federalYearTable()` in `src/lib/calendar.ts`, checked at config load in `vite.config.ts`; `InternalLinks` deleted. Year and "today" change only through the scheduled rebuilds (3×/day); a failed build leaves the last good one live. 2028 OPM dates must be added during 2027 or builds fail from 2028-01-01.
+**Built.** `src/lib/priority.ts` (`PRIORITY_PAGES` → sitemap + homepage "Quick answers"; `RELATED` → today ↔ tomorrow links on the mail and bank answer pages); `federalYearTable()` in `src/lib/calendar.ts`, checked at config load in `vite.config.ts`; `InternalLinks` deleted. Year and "today" change only through the scheduled rebuilds (3×/day); a failed build leaves the last good one live. 2028 OPM dates added 2027-01-01 (checked with a simulated 2028-01-01 build); add 2029 during 2028 or builds fail from 2029-01-01.
 
 **Success check (2027-01-29, URL Inspection):** ≥ 6 of the 9 priority URLs indexed (3 are indexed on 2027-01-01). Below that, the lever is links (v3.L), not structure.
 

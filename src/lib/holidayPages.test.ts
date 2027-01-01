@@ -75,12 +75,13 @@ describe("buildHolidayView", () => {
     expect(cellText(v, "mail", "2027-10-11").status).toBe("closed");
   });
 
-  it("MLK Day after Jan 18, 2027 rolls to 2028: NYSE 2028 shown, other calendars marked not yet in data", () => {
+  it("MLK Day after Jan 18, 2027 rolls to 2028: Fed + NYSE 2028 shown, USPS marked not yet in data", () => {
     const v = view("mlk-day", "2027-01-20");
     expect(v.year).toBe(2028);
-    expect(v.headline).toBe("This site does not have the Federal Reserve's 2028 schedule yet.");
+    expect(v.headline).toBe("Yes. Martin Luther King Jr. Day is a Federal Reserve holiday: Federal Reserve Banks are closed Monday, January 17, 2028.");
     expect(cellText(v, "nyse", "2028-01-17").status).toBe("closed");
-    expect(cellText(v, "fed", "2028-01-17").text).toBe("Not in this site's data yet");
+    expect(cellText(v, "fed", "2028-01-17").status).toBe("closed");
+    expect(cellText(v, "postOffice", "2028-01-17").text).toBe("Not in this site's data yet");
   });
 
   it("every page has a view and a 120–160 char description on every day through Nov 2027", () => {

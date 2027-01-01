@@ -104,6 +104,22 @@ export const HOLIDAYS: Holiday[] = [
   // Jan 1, 2028 is a Saturday → observed Fri Dec 31, 2027 (OPM Saturday rule).
   { country: "usa", state: null, date: "2027-12-31", name: "New Year's Day (observed)", type: "public" },
 
+  // ---------- USA — public (federal) 2028 ----------
+  // Source: OPM (same page), 2028 tab, read 2027-01-01. OPM lists New Year's Day 2028 as
+  // Fri Dec 31, 2027 (above) and Veterans Day as Fri Nov 10 (Nov 11 is a Saturday).
+  { country: "usa", state: null, date: "2028-01-01", name: "New Year's Day", type: "public" },
+  { country: "usa", state: null, date: "2028-01-17", name: "Martin Luther King Jr. Day", type: "public" },
+  { country: "usa", state: null, date: "2028-02-21", name: "Presidents' Day", type: "public" },
+  { country: "usa", state: null, date: "2028-05-29", name: "Memorial Day", type: "public" },
+  { country: "usa", state: null, date: "2028-06-19", name: "Juneteenth", type: "public" },
+  { country: "usa", state: null, date: "2028-07-04", name: "Independence Day", type: "public" },
+  { country: "usa", state: null, date: "2028-09-04", name: "Labor Day", type: "public" },
+  { country: "usa", state: null, date: "2028-10-09", name: "Columbus Day", type: "public" },
+  { country: "usa", state: null, date: "2028-11-10", name: "Veterans Day (observed)", type: "public" },
+  { country: "usa", state: null, date: "2028-11-11", name: "Veterans Day", type: "public" },
+  { country: "usa", state: null, date: "2028-11-23", name: "Thanksgiving", type: "public" },
+  { country: "usa", state: null, date: "2028-12-25", name: "Christmas Day", type: "public" },
+
   // ---------- USA — state-level ----------
   // Fixed-date state holidays (Cesar Chavez Day Mar 31, Texas Independence Day Mar 2).
   // NY: General Construction Law §24 ("each general election day") + Election Law §8-100
@@ -140,6 +156,19 @@ export const HOLIDAYS: Holiday[] = [
   { country: "usa", state: null, date: "2027-11-11", name: "Federal Reserve closed (Veterans Day)", type: "bank" },
   { country: "usa", state: null, date: "2027-11-25", name: "Federal Reserve closed (Thanksgiving)", type: "bank" },
   { country: "usa", state: null, date: "2027-12-25", name: "Federal Reserve closed (Christmas)", type: "bank" },
+  // 2028: K.8 table "2027-2031" (page updated 2026-12-31, read 2027-01-01). Jan 1 and Nov 11, 2028
+  // are Saturdays: Reserve Banks open the preceding Friday, so no Friday closure is listed.
+  { country: "usa", state: null, date: "2028-01-01", name: "Federal Reserve closed (New Year)", type: "bank" },
+  { country: "usa", state: null, date: "2028-01-17", name: "Federal Reserve closed (MLK Day)", type: "bank" },
+  { country: "usa", state: null, date: "2028-02-21", name: "Federal Reserve closed (Presidents' Day)", type: "bank" },
+  { country: "usa", state: null, date: "2028-05-29", name: "Federal Reserve closed (Memorial Day)", type: "bank" },
+  { country: "usa", state: null, date: "2028-06-19", name: "Federal Reserve closed (Juneteenth)", type: "bank" },
+  { country: "usa", state: null, date: "2028-07-04", name: "Federal Reserve closed (Independence Day)", type: "bank" },
+  { country: "usa", state: null, date: "2028-09-04", name: "Federal Reserve closed (Labor Day)", type: "bank" },
+  { country: "usa", state: null, date: "2028-10-09", name: "Federal Reserve closed (Columbus Day)", type: "bank" },
+  { country: "usa", state: null, date: "2028-11-11", name: "Federal Reserve closed (Veterans Day)", type: "bank" },
+  { country: "usa", state: null, date: "2028-11-23", name: "Federal Reserve closed (Thanksgiving)", type: "bank" },
+  { country: "usa", state: null, date: "2028-12-25", name: "Federal Reserve closed (Christmas)", type: "bank" },
 
   // ---------- United Kingdom — bank holidays (v3.G) ----------
   // Source: gov.uk/bank-holidays.json (official), read 2026-11-26. Each division
