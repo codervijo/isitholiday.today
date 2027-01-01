@@ -153,6 +153,15 @@ https://search.google.com/search-console directly.
   2026-12-06); SE Ranking's index is smaller than DataForSEO's, so this is
   not comparable with the 41 above. No new real links. ↷ GSC Manual Actions
   not checked (no API for it).
+  Crawl-block check (2027-01-01): sitemap last read 2026-12-25, 0 errors,
+  37 of 43 URLs tied to it (the other 6 "unknown" despite being listed);
+  robots.txt allows Googlebot; pages serve 200 in ~0.24 s with
+  `index,follow` and self canonicals; `/`, `/usa/` and
+  `/india/bank-holiday/` each link to all 42 other URLs in plain HTML;
+  Cloudflare security at defaults. ↷ Cloudflare per-request Googlebot logs
+  not checked (token lacks Zone Analytics). Nothing technical blocks the
+  crawl. Google knows every URL and chooses not to fetch it. This is now
+  the site's biggest hurdle; state/country build-outs wait on it.
 - **Learning:** the blocker is crawl demand (site-level trust/authority),
   not content: Google hasn't fetched 38 of 40 non-indexed URLs, so on-page
   quality can't be what's holding them. Once crawled, the weak spots are

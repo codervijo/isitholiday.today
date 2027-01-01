@@ -96,6 +96,7 @@ curl -sL  https://isitholiday.today/robots.txt | tail -3                # expect
 - The parent `sites/` Makefile and `dev_container.sh` — shared across all sibling projects.
 
 ## Status
+- **Biggest hurdle (2027-01-01): getting Google to crawl the site.** Of 43 sitemap URLs, Google has crawled 5 and indexed 3 (`/`, `/usa/`, `/india/bank-holiday/`); 38 have never been fetched. Technical causes are ruled out: the sitemap is read with 0 errors, robots.txt allows Googlebot, pages return 200 with `index,follow`, and each indexed page links to all 42 others. Cause: low site trust (almost no real links). State/country build-outs (v3.L, v3.N) wait until more of the 43 are crawled; v3.K (linkable assets) is the next lever. See `docs/growth.md` 2027-01-01.
 - **Stack settled:** Vite 6 + React 18 + TypeScript + Tailwind 3 + shadcn/ui + pnpm + `vite-react-ssg`.
 - **Live on production:** `https://isitholiday.today` auto-deploys from `main`. 11 static HTML pages indexable, sitemap.xml: 43 URLs (v2.G, v2.H, v2.K legal, v2.L all-locations, v3.B–v3.E, v3.G UK + Canada); lastmod = content-change date (src/lib/lastmod.ts), not build time.
 - **Earlier dead end (do not retry):** Astro + MUI (CJS/ESM interop crash).
@@ -164,6 +165,7 @@ Vite 6 + React 18 + TypeScript, prerendered to static HTML with `vite-react-ssg`
 2. **US answer-engine pages.** One page per closure intent: what holiday is today, is tomorrow a holiday, next holiday, federal holiday today, post office open today, mail today, banks open today. Each page answers above the fold, then gives the schedule, what's open and closed, exceptions, and sources. Built in `docs/prd.md` v2.H (`src/lib/usAnswers.ts`, `src/lib/answerPages.ts`).
 3. **Existing location pages.** These are the 9 US and India country, state, and bank pages, brought up to the golden-page bar (v2.J).
 4. **More countries and calendar clusters** (v3).
+5. **Linkable assets** (v3.K, next): complete, cited calendars per location with ICS + PDF downloads and subscribable feeds, indexed at `/holiday-calendars/`, CC BY 4.0 reuse — built to earn links, the one untested lever (`docs/growth.md` 2027-01-01).
 
 Pages are mostly reference/tool pages with short explanatory prose. The prose must not state any fact that lacks a source.
 
@@ -174,4 +176,5 @@ Pages are mostly reference/tool pages with short explanatory prose. The prose mu
 - "Today" is a build-time value: use `useNow()` / `BUILD_TIME` from `src/lib/today.ts`, never `new Date()` in render code.
 - Internal links and canonicals use trailing slashes (enforced by `ssg-output.seo.test.ts`).
 - New pSEO pages are entries in `src/lib/data.ts`, not new route files.
+- **Scale gate** (`docs/prd.md` § 8): every new location or holiday-type page needs ≥3 sourced facts of its own beyond its parent's, must pass the sibling-uniqueness test (Jaccard ≤ 0.5), and ships in batches of ≤10 URLs, each gated on ≥50% of the previous batch being indexed. Pages that fail fold into the parent; no URL.
 - Phases use the two-level `vN.X` scheme in `docs/prd.md`. Deferred decisions go in `docs/CLAUDE.md` § Deferred decisions.
