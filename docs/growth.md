@@ -82,7 +82,7 @@ https://search.google.com/search-console directly.
   intents are the lever (→ v2.G/v2.H/v3).
 
 ## 2026-11-26 — US answer, closure and per-holiday pages + golden content + structured data
-- **Status:** active
+- **Status:** failed
 - **KPI:** indexed URLs (URL Inspection), 28d impressions / clicks / position,
   impressions on the v3.A target queries (is today a bank holiday, are banks
   open tomorrow, is veterans day a bank holiday, is there mail tomorrow, what
@@ -94,8 +94,24 @@ https://search.google.com/search-console directly.
   pages, 9 per-holiday pages, 2027 calendar + PDF/ICS, religious page, state
   institutions), v2.J golden content, v2.K legal pages, v2.L structured data,
   accurate lastmod; IndexNow + sitemap resubmitted after each deploy.
-- **Result:** TBD — review 2026-12-24
-- **Learning:** TBD
+- **Result:** reviewed 2027-01-01 (late). GSC 2026-12-03 → 2026-12-30:
+  1,632 impressions / 1 click / position 76.9 (prior 28d 2026-11-05 →
+  12-02: 373 / 0 / 68.8). All but 2 impressions on `/`; 950 queries, 1
+  in the top 10. Only click: "is today a holiday" → `/` (2026-12-11).
+  URL Inspection, all 43 sitemap URLs: still 3 indexed (`/`, `/usa/`,
+  `/india/bank-holiday/`, last crawled 2026-12-28/29); 32 "Discovered –
+  currently not indexed", 6 "URL is unknown", 2 "Crawled – currently not
+  indexed" (`/india/` 2026-07-16, `/usa/texas/` 2026-10-01). None of the
+  pages this entry shipped has been crawled. v3.A target queries: only "is
+  today a bank holiday" shows (84 impressions, position 73.4); the other 5
+  have 0 impressions.
+- **Learning:** the new pages can't have helped because Google never fetched
+  them; the impression rise is `/` alone, on "is today a holiday" variants
+  at position ~77, where no one clicks. It started ~2026-11-29 and peaked
+  2026-12-25 → 12-30, so seasonal demand explains at least part of it; the
+  change can't be credited to this entry. Confirms the 2026-12-05
+  diagnosis: more on-page work won't move these numbers until Google crawls
+  the pages.
 
 ## 2026-12-05 — indexing diagnosis: crawl starvation, not page quality
 - **Status:** active
@@ -129,7 +145,14 @@ https://search.google.com/search-console directly.
     first seen 2026-07-03 → 2026-12-05, 12 new since 2026-11-27.
   - Raw data: SERP/competitor tables were in the session scratchpad
     (not kept in the repo).
-- **Result:** TBD — review 2026-12-24 together with the 2026-11-26 entry.
+- **Result:** reviewed 2027-01-01. Unchanged: 38 of 43 sitemap URLs never
+  crawled (32 Discovered, 6 unknown); the same 3 indexed; no URL newly
+  crawled since 2026-12-05. Google's crawl in December went to the 3
+  indexed URLs only. Referring domains (SE Ranking via Treg, 2027-01-01):
+  2 — lamill.io (first seen 2026-08-10) and one junk domain (first seen
+  2026-12-06); SE Ranking's index is smaller than DataForSEO's, so this is
+  not comparable with the 41 above. No new real links. ↷ GSC Manual Actions
+  not checked (no API for it).
 - **Learning:** the blocker is crawl demand (site-level trust/authority),
   not content: Google hasn't fetched 38 of 40 non-indexed URLs, so on-page
   quality can't be what's holding them. Once crawled, the weak spots are
@@ -139,7 +162,7 @@ https://search.google.com/search-console directly.
   the spam links (disavow only if there is a manual action).
 
 ## 2026-12-05 — v3.H + v3.I: seasonal answers + store hours on the homepage
-- **Status:** active
+- **Status:** failed
 - **KPI:** GSC impressions/clicks on `/` and on `/christmas-eve/`, `/christmas/`,
   `/new-years-eve/`, `/new-years-day/` for closure + store queries ("is the post
   office open on christmas eve", "are banks open on new years eve", "is walmart
@@ -150,5 +173,16 @@ https://search.google.com/search-console directly.
 - **Action:** homepage "Coming up" section with direct bank / Post Office / mail /
   NYSE answers + store lines for the next 45 days, 3 links to each day's page;
   store-hours tables + FAQ (6 chains, first-party sources) on the 4 closure pages.
-- **Result:** TBD — review 2027-01-05 (after the Christmas / New Year peak).
-- **Learning:** TBD
+- **Result:** reviewed 2027-01-01 with GSC data to 2026-12-30 (Christmas
+  covered; Dec 31 / Jan 1 not yet published). The 4 closure pages: never
+  crawled (3 Discovered, `/new-years-day/` unknown), 0 impressions. `/`
+  since 2026-12-06: 1,461 impressions / 1 click / position 77.0. Closure
+  and mail queries on `/`: 9 queries, 11 impressions, position 50–70, all
+  "today" wording ("is today post office holiday"); 0 impressions on any
+  Christmas, New Year or store query (Walmart, Target, Costco, …).
+- **Learning:** the homepage bet failed. Google recrawled `/` (last
+  2026-12-28), but the "Coming up" section didn't rank `/` for seasonal or
+  store queries: `/` is ranked as a generic "is today a holiday" page at
+  position ~77, too weak to pick up long-tail dated queries from one
+  section. Store hours on uncrawled pages can't be tested. Dated seasonal
+  wins need pages Google actually crawls, which comes back to authority.
